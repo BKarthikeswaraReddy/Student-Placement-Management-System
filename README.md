@@ -68,3 +68,36 @@ Student-Placement-Management-System/
 ## Author
 
 B Karthikeswara Reddy
+
+
+## Database Schema
+
+![ER Diagram](assets/ER_Diagram.png)
+
+---
+
+## Screenshots
+
+### Database Tables
+
+![Database Tables](screenshots/database_tables.png)
+
+### Students Table
+
+![Students Table](screenshots/students_table.png)
+
+### JOIN Query
+
+![JOIN Query](screenshots/join_query.png)
+
+### Advanced Query
+
+![Advanced Query](screenshots/advanced_query.png)
+
+### View Output
+
+![View Output](screenshots/view_output.png)
+
+### Stored Procedure Output
+
+![Procedure Output](screenshots/procedure_output.png)
