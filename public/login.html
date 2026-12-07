@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — University Placement &amp; Recruitment System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/editorial.css">
+</head>
+<body>
+  <div class="ed-auth-shell">
+    <!-- Left Editorial Folio -->
+    <aside class="ed-auth-folio">
+      <div>
+        <a href="/" class="ed-brand text-decoration-none">
+          <span class="ed-crest" aria-hidden="true">SP</span>
+          <span class="ed-brand-text">
+            <span class="ed-brand-title text-white">Placement Office</span>
+            <span class="ed-brand-subtitle text-white-50">Student Placement &amp; Recruitment</span>
+          </span>
+        </a>
+
+        <div class="mt-5">
+          <span class="ed-eyebrow ed-eyebrow-light">Unified Portal Access</span>
+          <h1>Sign in to your institutional account.</h1>
+          <p class="mb-4">
+            One secure session entry for Students, Verified Recruiters, and Placement Officers.
+            Sessions are authenticated with bcrypt and persisted in MySQL with httpOnly cookies.
+          </p>
+        </div>
+      </div>
+
+      <div class="ed-auth-note">
+        <strong class="d-block text-white mb-1">Placement Officer Access</strong>
+        Admin accounts are provisioned strictly through the institutional CLI
+        (<code>npm run create-admin</code>) and cannot be created through public registration.
+      </div>
+    </aside>
+
+    <!-- Right Form Surface -->
+    <main class="ed-auth-main">
+      <div class="ed-auth-card ed-reveal">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <a href="/" class="small text-decoration-none text-secondary">&larr; Back to Home</a>
+          <span class="ed-pill ed-pill-teal">Session Auth</span>
+        </div>
+
+        <!-- Active Session View (shown when authenticated) -->
+        <section id="session-panel" class="ed-hidden" aria-live="polite">
+          <span class="ed-eyebrow">Authenticated Session</span>
+          <h2 class="h3 mt-2 mb-3">You are signed in</h2>
+          <div id="session-summary" class="mb-4"></div>
+          <div class="ed-alert ed-alert-info">
+            Role-specific portal workspaces open in Steps F2 (Student), F3 (Recruiter), and F4 (Admin).
+            Your live backend session is active and verified via <code>GET /api/auth/me</code>.
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="/" class="ed-btn ed-btn-outline">Return to Home</a>
+            <button type="button" class="ed-btn ed-btn-navy" id="login-logout-btn">Sign Out</button>
+          </div>
+        </section>
+
+        <!-- Login Form View -->
+        <section id="login-form-panel">
+          <h2 class="h2 mb-1">Member Sign In</h2>
+          <p class="small text-secondary mb-4">
+            Enter your registered email address and password.
+          </p>
+
+          <div id="login-alert"></div>
+
+          <form id="login-form" novalidate>
+            <div class="mb-3">
+              <label for="login-email" class="ed-label">
+                Email Address <span class="ed-required">*</span>
+              </label>
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                class="ed-input"
+                autocomplete="email"
+                placeholder="name@university.edu"
+                required
+              >
+            </div>
+
+            <div class="mb-4">
+              <label for="login-password" class="ed-label">
+                Password <span class="ed-required">*</span>
+              </label>
+              <div class="ed-password-wrap">
+                <input
+                  type="password"
+                  id="login-password"
+                  name="password"
+                  class="ed-input"
+                  autocomplete="current-password"
+                  required
+                >
+                <button
+                  type="button"
+                  class="ed-password-toggle"
+                  data-toggle-password="login-password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="ed-btn ed-btn-navy w-100" id="login-submit-btn">
+              Sign In
+            </button>
+          </form>
+
+          <hr class="ed-rule my-4">
+
+          <div class="small text-secondary d-flex flex-column gap-2">
+            <div>
+              New student?
+              <a href="/register-student.html" class="fw-semibold text-decoration-none text-dark">
+                Create a Student account or claim a legacy record
+              </a>
+            </div>
+            <div>
+              Hiring partner?
+              <a href="/register-recruiter.html" class="fw-semibold text-decoration-none text-dark">
+                Register as a Recruiter
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/pages/login.js"></script>
+</body>
+</html>

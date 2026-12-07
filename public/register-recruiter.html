@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruiter Registration — University Placement &amp; Recruitment System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/editorial.css">
+</head>
+<body>
+  <div class="ed-auth-shell">
+    <aside class="ed-auth-folio">
+      <div>
+        <a href="/" class="ed-brand text-decoration-none">
+          <span class="ed-crest" aria-hidden="true">SP</span>
+          <span class="ed-brand-text">
+            <span class="ed-brand-title text-white">Placement Office</span>
+            <span class="ed-brand-subtitle text-white-50">Employer Onboarding</span>
+          </span>
+        </a>
+
+        <div class="mt-5">
+          <span class="ed-eyebrow ed-eyebrow-light">Recruiter Portal</span>
+          <h1>Partner with the University Placement Cell.</h1>
+          <p class="mb-4">
+            Register your recruiter account to organize campus drives, publish direct company
+            openings, review authorized student resumes, and manage interviews and offers.
+          </p>
+        </div>
+      </div>
+
+      <div class="ed-auth-note">
+        <strong class="d-block text-white mb-1">Verification &amp; Approval Policy</strong>
+        New recruiter accounts and newly registered companies start with <strong>Pending</strong>
+        status until verified by a Placement Officer. All Campus and Direct job postings also
+        require Placement Office approval before going live.
+      </div>
+    </aside>
+
+    <main class="ed-auth-main">
+      <div class="ed-auth-card ed-reveal">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <a href="/" class="small text-decoration-none text-secondary">&larr; Back to Home</a>
+          <a href="/login.html" class="small fw-semibold text-decoration-none text-dark">Already registered? Sign In</a>
+        </div>
+
+        <h2 class="h2 mb-1">Recruiter Registration</h2>
+        <p class="small text-secondary mb-3">
+          Register your organization or link to an existing company record by Company ID.
+        </p>
+
+        <div class="ed-mode-switch mb-4" role="tablist" aria-label="Company Mode">
+          <button
+            type="button"
+            class="ed-mode-btn is-active"
+            id="company-new-btn"
+            role="tab"
+            aria-selected="true"
+          >
+            Register New Company
+          </button>
+          <button
+            type="button"
+            class="ed-mode-btn"
+            id="company-existing-btn"
+            role="tab"
+            aria-selected="false"
+          >
+            Link Existing Company ID
+          </button>
+        </div>
+
+        <div id="recruiter-register-alert"></div>
+
+        <form id="recruiter-register-form" novalidate>
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="rec-full-name" class="ed-label">
+                Recruiter Full Name <span class="ed-required">*</span>
+              </label>
+              <input type="text" id="rec-full-name" name="full_name" class="ed-input" maxlength="100" required>
+            </div>
+
+            <div class="col-sm-6">
+              <label for="rec-email" class="ed-label">
+                Work Email <span class="ed-required">*</span>
+              </label>
+              <input type="email" id="rec-email" name="email" class="ed-input" autocomplete="email" placeholder="hr@company.com" required>
+            </div>
+
+            <div class="col-sm-6">
+              <label for="rec-phone" class="ed-label">Phone Number</label>
+              <input type="tel" id="rec-phone" name="phone" class="ed-input ed-tabular" maxlength="15">
+            </div>
+
+            <div class="col-sm-6">
+              <label for="rec-designation" class="ed-label">Designation</label>
+              <input type="text" id="rec-designation" name="designation" class="ed-input" maxlength="100" placeholder="Talent Acquisition Lead">
+            </div>
+
+            <div class="col-sm-6">
+              <label for="rec-password" class="ed-label">
+                Password <span class="ed-required">*</span>
+              </label>
+              <div class="ed-password-wrap">
+                <input type="password" id="rec-password" name="password" class="ed-input" autocomplete="new-password" required>
+                <button
+                  type="button"
+                  class="ed-password-toggle"
+                  data-toggle-password="rec-password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+
+            <!-- New Company Fields -->
+            <div class="col-12" data-new-company>
+              <hr class="ed-rule my-2">
+              <span class="ed-eyebrow">Organization Details</span>
+            </div>
+
+            <div class="col-sm-6" data-new-company>
+              <label for="rec-company-name" class="ed-label">
+                Company Name <span class="ed-required">*</span>
+              </label>
+              <input type="text" id="rec-company-name" name="company_name" class="ed-input" maxlength="100" required>
+            </div>
+
+            <div class="col-sm-6" data-new-company>
+              <label for="rec-industry" class="ed-label">Industry</label>
+              <input type="text" id="rec-industry" name="industry" class="ed-input" maxlength="100" placeholder="Software / Consulting">
+            </div>
+
+            <div class="col-sm-6" data-new-company>
+              <label for="rec-location" class="ed-label">Headquarters / Location</label>
+              <input type="text" id="rec-location" name="location" class="ed-input" maxlength="100" placeholder="Bangalore">
+            </div>
+
+            <div class="col-sm-6" data-new-company>
+              <label for="rec-company-size" class="ed-label">Company Size</label>
+              <input type="text" id="rec-company-size" name="company_size" class="ed-input" maxlength="50" placeholder="500–1,000 employees">
+            </div>
+
+            <div class="col-12" data-new-company>
+              <label for="rec-website" class="ed-label">Company Website</label>
+              <input type="url" id="rec-website" name="website" class="ed-input" maxlength="255" placeholder="https://company.com">
+            </div>
+
+            <div class="col-12" data-new-company>
+              <label for="rec-description" class="ed-label">Company Overview</label>
+              <textarea id="rec-description" name="description" class="ed-textarea" rows="3" maxlength="2000"></textarea>
+            </div>
+
+            <!-- Existing Company ID Field -->
+            <div class="col-12 ed-hidden" data-existing-company>
+              <hr class="ed-rule my-2">
+              <label for="rec-company-id" class="ed-label">
+                Existing Company ID <span class="ed-required">*</span>
+              </label>
+              <input
+                type="number"
+                id="rec-company-id"
+                name="company_id"
+                class="ed-input ed-tabular"
+                min="1"
+                placeholder="Enter numeric Company ID provided by the Placement Office"
+                disabled
+              >
+            </div>
+          </div>
+
+          <button type="submit" class="ed-btn ed-btn-teal w-100 mt-4" id="rec-submit-btn">
+            Submit Recruiter Registration
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/pages/register-recruiter.js"></script>
+</body>
+</html>
