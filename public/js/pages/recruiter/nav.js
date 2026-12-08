@@ -1,16 +1,15 @@
 /**
  * Shared Recruiter Portal sidebar navigation items.
- * Unimplemented Stage 4C–4E routes use non-navigating `#unavailable-*` anchors
- * until their respective stages are built.
+ * All seven Recruiter Portal modules (Stages 4B–4E) are active.
  */
 export const RECRUITER_NAV_ITEMS = Object.freeze([
   { key: 'dashboard', label: 'Dashboard', href: '/recruiter/dashboard.html', available: true },
   { key: 'company', label: 'Company Profile', href: '/recruiter/company.html', available: true },
-  { key: 'jobs', label: 'Job Postings (Soon)', href: '#unavailable-jobs', available: false },
-  { key: 'applicants', label: 'Applicants (Soon)', href: '#unavailable-applicants', available: false },
-  { key: 'candidates', label: 'Candidate Discovery (Soon)', href: '#unavailable-candidates', available: false },
-  { key: 'interviews', label: 'Interviews (Soon)', href: '#unavailable-interviews', available: false },
-  { key: 'offers', label: 'Offers (Soon)', href: '#unavailable-offers', available: false },
+  { key: 'jobs', label: 'Job Postings', href: '/recruiter/jobs.html', available: true },
+  { key: 'applicants', label: 'Applicants', href: '/recruiter/applicants.html', available: true },
+  { key: 'candidates', label: 'Candidate Discovery', href: '/recruiter/candidates.html', available: true },
+  { key: 'interviews', label: 'Interviews', href: '/recruiter/interviews.html', available: true },
+  { key: 'offers', label: 'Offers', href: '/recruiter/offers.html', available: true },
 ]);
 
 /**
