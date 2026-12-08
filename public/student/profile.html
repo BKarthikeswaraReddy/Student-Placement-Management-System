@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile &amp; Portfolio — Placely | Student Placement Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/editorial.css">
+</head>
+<body>
+  <div class="ed-portal">
+    <aside class="ed-sidebar" id="ed-portal-sidebar" aria-label="Student Portal Sidebar"></aside>
+
+    <div class="ed-portal-body">
+      <header class="ed-portal-topbar" id="ed-portal-topbar"></header>
+
+      <main class="ed-portal-main">
+        <div class="container-fluid px-0">
+          <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+              <span class="ed-eyebrow">Student Portfolio</span>
+              <h2 class="h3 ed-serif mb-1">Profile, Academics, Skills, Projects &amp; Resumes</h2>
+              <p class="small text-secondary mb-0">
+                Keep your academic record, technical skills, projects, and private PDF resumes up to date for placement eligibility.
+              </p>
+            </div>
+            <a href="/student/dashboard.html" class="ed-btn ed-btn-outline ed-btn-sm">&larr; Back to Dashboard</a>
+          </div>
+
+          <!-- 1. Personal & Academic Profile Form -->
+          <section class="ed-data-card mb-4" aria-labelledby="profile-section-title">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <span class="ed-eyebrow">Personal &amp; Academic Details</span>
+                <h3 class="h4 ed-serif mb-0 mt-1" id="profile-section-title">Student Profile</h3>
+              </div>
+              <span class="small text-muted">Email address is locked to your account</span>
+            </div>
+
+            <div id="profile-alert"></div>
+            <div id="profile-loading"></div>
+
+            <form id="student-profile-form" class="ed-hidden" novalidate>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label for="pf-first-name" class="ed-label">First Name <span class="ed-required">*</span></label>
+                  <input type="text" id="pf-first-name" name="first_name" class="ed-input" maxlength="50" required>
+                </div>
+                <div class="col-md-4">
+                  <label for="pf-last-name" class="ed-label">Last Name</label>
+                  <input type="text" id="pf-last-name" name="last_name" class="ed-input" maxlength="50">
+                </div>
+                <div class="col-md-4">
+                  <label for="pf-email" class="ed-label">Email Address (Read-Only)</label>
+                  <input type="email" id="pf-email" class="ed-input" disabled aria-readonly="true">
+                </div>
+
+                <div class="col-sm-6 col-md-4">
+                  <label for="pf-phone" class="ed-label">Phone Number</label>
+                  <input type="tel" id="pf-phone" name="phone" class="ed-input ed-tabular" maxlength="15" placeholder="9876543210">
+                </div>
+                <div class="col-sm-6 col-md-4">
+                  <label for="pf-gender" class="ed-label">Gender</label>
+                  <select id="pf-gender" name="gender" class="ed-select">
+                    <option value="">Not specified</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                  <label for="pf-dob" class="ed-label">Date of Birth</label>
+                  <input type="date" id="pf-dob" name="dob" class="ed-input ed-tabular">
+                </div>
+
+                <div class="col-sm-6 col-md-4">
+                  <label for="pf-roll-number" class="ed-label">Roll / Registration No.</label>
+                  <input type="text" id="pf-roll-number" name="roll_number" class="ed-input" maxlength="30">
+                </div>
+                <div class="col-sm-6 col-md-8">
+                  <label for="pf-department" class="ed-label">Department <span class="ed-required">*</span></label>
+                  <select id="pf-department" name="department_id" class="ed-select" required>
+                    <option value="">Loading departments...</option>
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <hr class="ed-rule my-2">
+                  <span class="ed-eyebrow">Academic Record</span>
+                </div>
+
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                  <label for="pf-cgpa" class="ed-label">CGPA (0–9.99)</label>
+                  <input type="number" id="pf-cgpa" name="cgpa" class="ed-input ed-tabular" min="0" max="9.99" step="0.01">
+                </div>
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                  <label for="pf-semester" class="ed-label">Current Semester</label>
+                  <input type="number" id="pf-semester" name="current_semester" class="ed-input ed-tabular" min="1" max="12">
+                </div>
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                  <label for="pf-grad-year" class="ed-label">Graduation Year</label>
+                  <input type="number" id="pf-grad-year" name="graduation_year" class="ed-input ed-tabular" min="2000" max="2100">
+                </div>
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                  <label for="pf-tenth" class="ed-label">10th %</label>
+                  <input type="number" id="pf-tenth" name="tenth_percentage" class="ed-input ed-tabular" min="0" max="100" step="0.01">
+                </div>
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                  <label for="pf-twelfth" class="ed-label">12th %</label>
+                  <input type="number" id="pf-twelfth" name="twelfth_percentage" class="ed-input ed-tabular" min="0" max="100" step="0.01">
+                </div>
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                  <label for="pf-backlogs" class="ed-label">Active Backlogs</label>
+                  <input type="number" id="pf-backlogs" name="active_backlogs" class="ed-input ed-tabular" min="0" max="50">
+                </div>
+
+                <div class="col-12">
+                  <hr class="ed-rule my-2">
+                  <span class="ed-eyebrow">Bio, Links &amp; Recruiter Visibility</span>
+                </div>
+
+                <div class="col-12">
+                  <label for="pf-bio" class="ed-label">Short Bio</label>
+                  <textarea id="pf-bio" name="bio" class="ed-textarea" rows="3" maxlength="2000" placeholder="Summarize your academic focus, interests, and career goals..."></textarea>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="pf-linkedin" class="ed-label">LinkedIn URL</label>
+                  <input type="url" id="pf-linkedin" name="linkedin_url" class="ed-input" maxlength="255" placeholder="https://linkedin.com/in/...">
+                </div>
+                <div class="col-md-4">
+                  <label for="pf-github" class="ed-label">GitHub URL</label>
+                  <input type="url" id="pf-github" name="github_url" class="ed-input" maxlength="255" placeholder="https://github.com/...">
+                </div>
+                <div class="col-md-4">
+                  <label for="pf-portfolio" class="ed-label">Portfolio Website</label>
+                  <input type="url" id="pf-portfolio" name="portfolio_url" class="ed-input" maxlength="255" placeholder="https://...">
+                </div>
+
+                <div class="col-12">
+                  <div class="form-check mt-1">
+                    <input class="form-check-input" type="checkbox" id="pf-visible" name="profile_visible_to_recruiters">
+                    <label class="form-check-label small fw-semibold text-dark" for="pf-visible">
+                      Allow verified recruiters to discover my profile in candidate search
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-end mt-4">
+                <button type="submit" id="profile-save-btn" class="ed-btn ed-btn-navy">Save Profile Changes</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- 2. Technical Skills -->
+          <section class="ed-data-card mb-4" aria-labelledby="skills-section-title">
+            <div class="mb-3">
+              <span class="ed-eyebrow">Competencies</span>
+              <h3 class="h4 ed-serif mb-0 mt-1" id="skills-section-title">Technical Skills</h3>
+            </div>
+
+            <div id="skills-alert"></div>
+
+            <form id="skill-add-form" class="ed-filter-bar mb-3" novalidate>
+              <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                  <label for="sk-catalog" class="ed-label">Select Existing Skill</label>
+                  <select id="sk-catalog" name="skill_id" class="ed-select">
+                    <option value="">Choose from catalog or enter custom...</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label for="sk-custom-name" class="ed-label">Or Custom Skill Name</label>
+                  <input type="text" id="sk-custom-name" name="skill_name" class="ed-input" maxlength="80" placeholder="e.g., PostgreSQL">
+                </div>
+                <div class="col-sm-6 col-md-2">
+                  <label for="sk-proficiency" class="ed-label">Proficiency</label>
+                  <select id="sk-proficiency" name="proficiency" class="ed-select">
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate" selected>Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <button type="submit" id="skill-save-btn" class="ed-btn ed-btn-teal w-100">Add / Update Skill</button>
+                </div>
+              </div>
+            </form>
+
+            <div id="skills-list-container"></div>
+          </section>
+
+          <!-- 3. Projects Portfolio -->
+          <section class="ed-data-card mb-4" aria-labelledby="projects-section-title">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <span class="ed-eyebrow">Academic &amp; Technical Work</span>
+                <h3 class="h4 ed-serif mb-0 mt-1" id="projects-section-title">Projects</h3>
+              </div>
+              <span class="small text-muted" id="project-form-mode-label">Add a new project</span>
+            </div>
+
+            <div id="projects-alert"></div>
+
+            <form id="project-form" class="ed-filter-bar mb-4" novalidate>
+              <input type="hidden" id="pr-edit-id" name="project_id" value="">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="pr-title" class="ed-label">Project Title <span class="ed-required">*</span></label>
+                  <input type="text" id="pr-title" name="title" class="ed-input" maxlength="150" required>
+                </div>
+                <div class="col-md-6">
+                  <label for="pr-tech" class="ed-label">Tech Stack</label>
+                  <input type="text" id="pr-tech" name="tech_stack" class="ed-input" maxlength="255" placeholder="Node.js, MySQL, Bootstrap 5">
+                </div>
+                <div class="col-12">
+                  <label for="pr-desc" class="ed-label">Description</label>
+                  <textarea id="pr-desc" name="description" class="ed-textarea" rows="3" maxlength="3000"></textarea>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label for="pr-start" class="ed-label">Start Date</label>
+                  <input type="date" id="pr-start" name="start_date" class="ed-input ed-tabular">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label for="pr-end" class="ed-label">End Date</label>
+                  <input type="date" id="pr-end" name="end_date" class="ed-input ed-tabular">
+                </div>
+                <div class="col-md-3">
+                  <label for="pr-live-url" class="ed-label">Live Project URL</label>
+                  <input type="url" id="pr-live-url" name="project_url" class="ed-input" maxlength="255" placeholder="https://...">
+                </div>
+                <div class="col-md-3">
+                  <label for="pr-repo-url" class="ed-label">Repository URL</label>
+                  <input type="url" id="pr-repo-url" name="repo_url" class="ed-input" maxlength="255" placeholder="https://github.com/...">
+                </div>
+              </div>
+              <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                <button type="button" id="project-cancel-edit-btn" class="ed-btn ed-btn-outline ed-btn-sm ed-hidden">Cancel Edit</button>
+                <button type="submit" id="project-save-btn" class="ed-btn ed-btn-navy ed-btn-sm">Add Project</button>
+              </div>
+            </form>
+
+            <div id="projects-list-container"></div>
+          </section>
+
+          <!-- 4. Private PDF Resumes -->
+          <section class="ed-data-card" aria-labelledby="resumes-section-title">
+            <div class="mb-3">
+              <span class="ed-eyebrow">Private Document Vault</span>
+              <h3 class="h4 ed-serif mb-0 mt-1" id="resumes-section-title">Resumes (PDF Only, Max 2 MB)</h3>
+              <p class="small text-secondary mb-0 mt-1">
+                Uploaded resumes are stored outside the public web root and served only via authenticated downloads.
+              </p>
+            </div>
+
+            <div id="resumes-alert"></div>
+
+            <form id="resume-upload-form" class="ed-filter-bar mb-4" novalidate>
+              <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                  <label for="res-file" class="ed-label">Select PDF Resume <span class="ed-required">*</span></label>
+                  <input type="file" id="res-file" name="resume" class="form-control" accept=".pdf,application/pdf" required>
+                  <div class="ed-help">PDF format only (<code>application/pdf</code>), maximum 2 MB.</div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="res-primary" name="is_primary">
+                    <label class="form-check-label small fw-semibold text-dark" for="res-primary">
+                      Set as Primary Resume
+                    </label>
+                  </div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <button type="submit" id="resume-upload-btn" class="ed-btn ed-btn-teal w-100">Upload PDF</button>
+                </div>
+              </div>
+            </form>
+
+            <div id="resumes-list-container"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/pages/student/profile.js"></script>
+</body>
+</html>
