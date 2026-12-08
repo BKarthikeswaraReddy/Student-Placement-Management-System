@@ -28,7 +28,21 @@ const registerRateLimiter = rateLimit({
   },
 });
 
+const contactRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      message: 'Too many contact inquiries from this IP. Please try again after 15 minutes.',
+    },
+  },
+});
+
 module.exports = {
   loginRateLimiter,
   registerRateLimiter,
+  contactRateLimiter,
 };
