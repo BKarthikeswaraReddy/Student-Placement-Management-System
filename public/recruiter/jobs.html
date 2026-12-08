@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Postings — Placely | Student Placement Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/editorial.css">
+</head>
+<body>
+  <div class="ed-portal">
+    <aside class="ed-sidebar" id="ed-portal-sidebar" aria-label="Recruiter Portal Sidebar"></aside>
+
+    <div class="ed-portal-body">
+      <header class="ed-portal-topbar" id="ed-portal-topbar"></header>
+
+      <main class="ed-portal-main">
+        <div class="container-fluid px-0">
+          <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+              <span class="ed-eyebrow">Employer Recruitment</span>
+              <h2 class="h3 ed-serif mb-1">Job Postings &amp; Placement Drives</h2>
+              <p class="small text-secondary mb-0">
+                Create and manage Campus and Direct recruitment drives. All new or edited postings require Placement Office approval before becoming operational.
+              </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="/recruiter/dashboard.html" class="ed-btn ed-btn-outline ed-btn-sm">&larr; Dashboard</a>
+              <button type="button" id="rec-new-job-toggle" class="ed-btn ed-btn-navy ed-btn-sm ed-hidden">New Job Posting</button>
+            </div>
+          </div>
+
+          <div id="rec-jobs-global-alert"></div>
+
+          <!-- Verification-Required Gate (shown when recruiter or company is not Verified) -->
+          <section id="rec-jobs-unverified-gate" class="ed-data-card ed-hidden" aria-live="polite">
+            <span class="ed-eyebrow">Verification Required</span>
+            <h3 class="h4 ed-serif mb-2 mt-1">Job Management Locked Pending Verification</h3>
+            <p class="small text-secondary mb-3" id="rec-jobs-unverified-text">
+              Both your recruiter account and company must be verified by the Placement Office before you can view, create, or manage job postings.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="/recruiter/company.html" class="ed-btn ed-btn-navy ed-btn-sm">Review Verification Status</a>
+              <a href="/recruiter/dashboard.html" class="ed-btn ed-btn-outline ed-btn-sm">Return to Dashboard</a>
+            </div>
+          </section>
+
+          <!-- Verified Recruiter Workspace -->
+          <div id="rec-jobs-workspace" class="ed-hidden">
+            <!-- Create / Edit Job Form Section -->
+            <section id="rec-job-form-section" class="ed-data-card mb-4 ed-hidden" aria-labelledby="rec-job-form-title">
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                <div>
+                  <span class="ed-eyebrow" id="rec-job-form-eyebrow">Create Placement Drive</span>
+                  <h3 class="h4 ed-serif mb-0 mt-1" id="rec-job-form-title">New Job Posting</h3>
+                </div>
+                <button type="button" id="rec-job-form-cancel" class="ed-btn ed-btn-outline ed-btn-sm">Close Form</button>
+              </div>
+
+              <div class="ed-alert ed-alert-info mb-3" id="rec-job-approval-notice" role="status">
+                Your job posting will be submitted for Admin approval before it becomes operational.
+              </div>
+
+              <div id="rec-job-form-alert"></div>
+
+              <form id="rec-job-form" novalidate>
+                <input type="hidden" id="rj-edit-id" name="drive_id" value="">
+
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label for="rj-recruitment-type" class="ed-label">Recruitment Channel <span class="ed-required">*</span></label>
+                    <select id="rj-recruitment-type" name="recruitment_type" class="ed-select" required>
+                      <option value="Campus">Campus</option>
+                      <option value="Direct">Direct</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-8">
+                    <label for="rj-title" class="ed-label">Job Title <span class="ed-required">*</span></label>
+                    <input type="text" id="rj-title" name="job_title" class="ed-input" maxlength="150" required placeholder="e.g., Graduate Software Engineer">
+                  </div>
+
+                  <div class="col-12">
+                    <label for="rj-description" class="ed-label">Job Description</label>
+                    <textarea id="rj-description" name="job_description" class="ed-textarea" rows="3" maxlength="5000" placeholder="Role responsibilities, selection rounds, and expectations..."></textarea>
+                  </div>
+
+                  <div class="col-sm-6 col-md-4">
+                    <label for="rj-job-type" class="ed-label">Job Type <span class="ed-required">*</span></label>
+                    <select id="rj-job-type" name="job_type" class="ed-select" required>
+                      <option value="Full-Time">Full-Time</option>
+                      <option value="Internship">Internship</option>
+                      <option value="Intern-to-Hire">Intern-to-Hire</option>
+                    </select>
+                  </div>
+
+                  <div class="col-sm-6 col-md-4">
+                    <label for="rj-work-mode" class="ed-label">Work Mode <span class="ed-required">*</span></label>
+                    <select id="rj-work-mode" name="work_mode" class="ed-select" required>
+                      <option value="On-Site">On-Site</option>
+                      <option value="Hybrid">Hybrid</option>
+                      <option value="Remote">Remote</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-4">
+                    <label for="rj-location" class="ed-label">Location</label>
+                    <input type="text" id="rj-location" name="location" class="ed-input" maxlength="100" placeholder="e.g., Bengaluru">
+                  </div>
+
+                  <div class="col-sm-6 col-md-3">
+                    <label for="rj-package" class="ed-label">Package (LPA)</label>
+                    <input type="number" id="rj-package" name="package_lpa" class="ed-input ed-tabular" min="0" max="999.99" step="0.01">
+                  </div>
+
+                  <div class="col-sm-6 col-md-3">
+                    <label for="rj-stipend" class="ed-label">Monthly Stipend (₹)</label>
+                    <input type="number" id="rj-stipend" name="stipend_monthly" class="ed-input ed-tabular" min="0" max="99999999.99" step="100">
+                  </div>
+
+                  <div class="col-sm-6 col-md-3">
+                    <label for="rj-openings" class="ed-label">Openings</label>
+                    <input type="number" id="rj-openings" name="openings" class="ed-input ed-tabular" min="1" max="10000">
+                  </div>
+
+                  <div class="col-sm-6 col-md-3">
+                    <label for="rj-venue" class="ed-label">Venue (Campus Drives)</label>
+                    <input type="text" id="rj-venue" name="venue" class="ed-input" maxlength="150" placeholder="Main Auditorium">
+                  </div>
+
+                  <div class="col-sm-6 col-md-3">
+                    <label for="rj-drive-date" class="ed-label">Drive Date</label>
+                    <input type="date" id="rj-drive-date" name="drive_date" class="ed-input ed-tabular">
+                  </div>
+
+                  <div class="col-sm-6 col-md-3">
+                    <label for="rj-deadline" class="ed-label">Application Deadline</label>
+                    <input type="date" id="rj-deadline" name="application_deadline" class="ed-input ed-tabular">
+                  </div>
+
+                  <div class="col-sm-6 col-md-3">
+                    <label for="rj-cgpa" class="ed-label">Min Eligibility CGPA (0–9.99)</label>
+                    <input type="number" id="rj-cgpa" name="eligibility_cgpa" class="ed-input ed-tabular" min="0" max="9.99" step="0.01" placeholder="e.g., 7.50">
+                    <div class="ed-help">Maximum 9.99 (database DECIMAL(3,2) precision).</div>
+                  </div>
+
+                  <div class="col-sm-6 col-md-3">
+                    <label for="rj-backlogs" class="ed-label">Max Active Backlogs</label>
+                    <input type="number" id="rj-backlogs" name="max_backlogs" class="ed-input ed-tabular" min="0" max="50" placeholder="0">
+                  </div>
+
+                  <div class="col-sm-6 col-md-3">
+                    <label for="rj-min-year" class="ed-label">Min Graduation Year</label>
+                    <input type="number" id="rj-min-year" name="min_graduation_year" class="ed-input ed-tabular" min="2000" max="2100" placeholder="2026">
+                  </div>
+
+                  <div class="col-sm-6 col-md-3">
+                    <label for="rj-max-year" class="ed-label">Max Graduation Year</label>
+                    <input type="number" id="rj-max-year" name="max_graduation_year" class="ed-input ed-tabular" min="2000" max="2100" placeholder="2027">
+                  </div>
+
+                  <!-- Eligible Departments Multi-Select -->
+                  <div class="col-12">
+                    <hr class="ed-rule my-2">
+                    <label class="ed-label">Eligible Departments (leave all unchecked for all departments)</label>
+                    <div id="rj-departments-container" class="d-flex flex-wrap gap-3 pt-1 small">
+                      Loading departments...
+                    </div>
+                  </div>
+
+                  <!-- Required Skills Builder -->
+                  <div class="col-12">
+                    <hr class="ed-rule my-2">
+                    <label for="rj-skill-select" class="ed-label">Required Skills</label>
+                    <div class="row g-2 align-items-end mb-2">
+                      <div class="col-sm-6 col-md-5">
+                        <select id="rj-skill-select" class="ed-select">
+                          <option value="">Select skill from catalog...</option>
+                        </select>
+                      </div>
+                      <div class="col-sm-6 col-md-4">
+                        <div class="form-check mb-2">
+                          <input class="form-check-input" type="checkbox" id="rj-skill-mandatory" checked>
+                          <label class="form-check-label small fw-semibold text-dark" for="rj-skill-mandatory">
+                            Mandatory Skill
+                          </label>
+                        </div>
+                      </div>
+                      <div class="col-md-3">
+                        <button type="button" id="rj-add-skill-btn" class="ed-btn ed-btn-outline ed-btn-sm w-100">Add Skill</button>
+                      </div>
+                    </div>
+                    <div id="rj-selected-skills" class="d-flex flex-wrap gap-2"></div>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+                  <button type="button" id="rec-job-reset-btn" class="ed-btn ed-btn-outline ed-btn-sm">Reset Form</button>
+                  <button type="submit" id="rec-job-submit-btn" class="ed-btn ed-btn-teal">Submit for Admin Approval</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Client-Side Search & Filters -->
+            <div class="ed-filter-bar mb-4">
+              <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                  <label for="rj-filter-q" class="ed-label">Search Postings</label>
+                  <input type="search" id="rj-filter-q" class="ed-input" maxlength="100" placeholder="Search by title, location, venue...">
+                </div>
+                <div class="col-sm-4 col-md-2">
+                  <label for="rj-filter-channel" class="ed-label">Channel</label>
+                  <select id="rj-filter-channel" class="ed-select">
+                    <option value="">All</option>
+                    <option value="Campus">Campus</option>
+                    <option value="Direct">Direct</option>
+                  </select>
+                </div>
+                <div class="col-sm-4 col-md-3">
+                  <label for="rj-filter-approval" class="ed-label">Approval Status</label>
+                  <select id="rj-filter-approval" class="ed-select">
+                    <option value="">All</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                    <option value="Legacy">Legacy</option>
+                  </select>
+                </div>
+                <div class="col-sm-4 col-md-3">
+                  <label for="rj-filter-status" class="ed-label">Drive Status</label>
+                  <select id="rj-filter-status" class="ed-select">
+                    <option value="">All</option>
+                    <option value="Open">Open</option>
+                    <option value="Draft">Draft</option>
+                    <option value="Closed">Closed</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="Legacy">Legacy</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="small text-secondary mb-3" id="rec-jobs-count-meta">Loading company drives...</div>
+            <div id="rec-jobs-list-container"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/pages/recruiter/jobs.js"></script>
+</body>
+</html>
