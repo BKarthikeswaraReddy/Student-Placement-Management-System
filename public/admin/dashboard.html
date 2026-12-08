@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Placely | Student Placement Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/editorial.css">
+</head>
+<body>
+  <div class="ed-portal">
+    <aside class="ed-sidebar" id="ed-portal-sidebar" aria-label="Admin Portal Sidebar"></aside>
+
+    <div class="ed-portal-body">
+      <header class="ed-portal-topbar" id="ed-portal-topbar"></header>
+
+      <main class="ed-portal-main">
+        <div class="container-fluid px-0">
+          <!-- Executive Header -->
+          <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+              <span class="ed-eyebrow">Placement Office Governance</span>
+              <h2 class="h3 ed-serif mb-1" id="adm-welcome-heading">Executive Dashboard</h2>
+              <p class="small text-secondary mb-0" id="adm-welcome-subtitle">
+                Live institution-wide placement metrics, verification queues, and governance alerts.
+              </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" id="adm-refresh-btn" class="ed-btn ed-btn-outline ed-btn-sm">Refresh Metrics</button>
+              <a href="/admin/verifications.html" class="ed-btn ed-btn-navy ed-btn-sm">Open Verification Queues</a>
+            </div>
+          </div>
+
+          <div id="adm-dashboard-alert"></div>
+          <div id="adm-dashboard-retry-wrap" class="mb-4 ed-hidden">
+            <button type="button" id="adm-retry-btn" class="ed-btn ed-btn-navy ed-btn-sm">Retry Loading Dashboard</button>
+          </div>
+
+          <!-- Pending Action Queues -->
+          <section class="mb-4" aria-labelledby="adm-pending-title">
+            <div class="mb-3">
+              <span class="ed-eyebrow">Attention Required</span>
+              <h3 class="h4 ed-serif mb-0 mt-1" id="adm-pending-title">Pending Governance Actions</h3>
+            </div>
+            <div id="adm-pending-body"></div>
+          </section>
+
+          <!-- Complete Live Institutional Counters -->
+          <section aria-labelledby="adm-metrics-title">
+            <div class="mb-3">
+              <span class="ed-eyebrow">Live Institutional Ledger</span>
+              <h3 class="h4 ed-serif mb-0 mt-1" id="adm-metrics-title">Platform Overview &amp; Counters</h3>
+            </div>
+            <div id="adm-metrics-body"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/pages/admin/dashboard.js"></script>
+</body>
+</html>
