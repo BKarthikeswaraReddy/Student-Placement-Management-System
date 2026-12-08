@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In — University Placement &amp; Recruitment System</title>
+  <title>Sign In — Placely | Student Placement Management System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,10 +17,10 @@
     <aside class="ed-auth-folio">
       <div>
         <a href="/" class="ed-brand text-decoration-none">
-          <span class="ed-crest" aria-hidden="true">SP</span>
+          <span class="ed-crest" aria-hidden="true">P</span>
           <span class="ed-brand-text">
-            <span class="ed-brand-title text-white">Placement Office</span>
-            <span class="ed-brand-subtitle text-white-50">Student Placement &amp; Recruitment</span>
+            <span class="ed-brand-title text-white">Placely</span>
+            <span class="ed-brand-subtitle text-white-50">Your Campus. Your Career.</span>
           </span>
         </a>
 
@@ -55,11 +55,10 @@
           <h2 class="h3 mt-2 mb-3">You are signed in</h2>
           <div id="session-summary" class="mb-4"></div>
           <div class="ed-alert ed-alert-info">
-            Role-specific portal workspaces open in Steps F2 (Student), F3 (Recruiter), and F4 (Admin).
-            Your live backend session is active and verified via <code>GET /api/auth/me</code>.
+            Your live Placely session is active and verified via <code>GET /api/auth/me</code>.
           </div>
           <div class="d-flex flex-wrap gap-2">
-            <a href="/" class="ed-btn ed-btn-outline">Return to Home</a>
+            <a href="/" class="ed-btn ed-btn-teal" id="session-portal-link">Open Portal</a>
             <button type="button" class="ed-btn ed-btn-navy" id="login-logout-btn">Sign Out</button>
           </div>
         </section>

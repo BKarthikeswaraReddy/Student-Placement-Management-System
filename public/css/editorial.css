@@ -817,6 +817,344 @@ h4,
   font-size: 0.85rem;
 }
 
+.ed-toast-success {
+  border-left-color: #22c55e;
+}
+
+.ed-toast-danger {
+  border-left-color: #ef4444;
+}
+
+/* ============================================================================
+   Stage 2B Shared Portal Primitives: Drawer, Notifications, Modals, Pagination,
+   Loading Skeletons, Empty States & Table Wrappers
+   ============================================================================ */
+
+.ed-portal-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--canvas-warm);
+}
+
+.ed-portal-topbar {
+  min-height: var(--topbar-height);
+  background-color: var(--surface-card);
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.ed-portal-main {
+  flex: 1;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem);
+}
+
+.ed-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 30, 54, 0.5);
+  z-index: 1035;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+
+.ed-sidebar-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ed-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.ed-btn-danger {
+  background-color: var(--status-danger-fg);
+  color: #ffffff;
+  border-color: var(--status-danger-fg);
+}
+
+.ed-btn-danger:hover {
+  background-color: #912018;
+  border-color: #912018;
+  color: #ffffff;
+}
+
+.ed-icon-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 1.4rem;
+  line-height: 1;
+  padding: 0.15rem 0.4rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.ed-icon-btn:hover {
+  background-color: rgba(15, 30, 54, 0.08);
+  color: var(--navy-950);
+}
+
+.ed-link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--teal-700);
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.ed-link-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+.ed-notif-trigger {
+  cursor: pointer;
+}
+
+.ed-notif-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  width: min(360px, calc(100vw - 2rem));
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  z-index: 1050;
+  overflow: hidden;
+}
+
+.ed-notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-hairline);
+  background-color: var(--surface-subtle);
+}
+
+.ed-notif-body {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.ed-notif-item {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.ed-notif-item:last-child {
+  border-bottom: 0;
+}
+
+.ed-notif-item.is-unread {
+  background-color: var(--teal-50);
+}
+
+.ed-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 30, 54, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1080;
+}
+
+.ed-modal-card {
+  width: 100%;
+  max-width: 460px;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md);
+}
+
+.ed-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+}
+
+.ed-skeleton-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.ed-skeleton {
+  height: 1rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--surface-subtle) 25%, #e8e3da 50%, var(--surface-subtle) 75%);
+  background-size: 200% 100%;
+  animation: edShimmer 1.4s ease-in-out infinite;
+}
+
+.ed-skeleton-lg {
+  width: 100%;
+}
+
+.ed-skeleton-md {
+  width: 72%;
+}
+
+@keyframes edShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.ed-spinner-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink-secondary);
+  font-size: 0.88rem;
+  padding: 1rem 0;
+}
+
+.ed-spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--teal-700);
+  border-radius: 50%;
+  animation: edSpin 700ms linear infinite;
+}
+
+@keyframes edSpin {
+  to { transform: rotate(360deg); }
+}
+
+.ed-empty-state {
+  text-align: center;
+  padding: 2.25rem 1.5rem;
+  background-color: var(--surface-card);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+/* ============================================================================
+   Stage 2C Public Website Components: Page Headers, KPIs, Cards, Filter Bars
+   ============================================================================ */
+
+.ed-page-header {
+  background-color: var(--navy-950);
+  color: var(--ink-on-dark);
+  padding: clamp(2.5rem, 5vw, 3.75rem) 0;
+  border-bottom: 1px solid var(--border-dark);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.ed-page-header h1 {
+  color: var(--ink-on-dark);
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 0.65rem 0 0.75rem;
+}
+
+.ed-page-header p {
+  color: var(--ink-on-dark-muted);
+  max-width: 68ch;
+}
+
+.ed-kpi-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--shadow-xs);
+  height: 100%;
+}
+
+.ed-kpi-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.ed-kpi-value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--navy-950);
+  line-height: 1.15;
+  margin-top: 0.35rem;
+}
+
+.ed-filter-bar {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.ed-data-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 1.35rem;
+  box-shadow: var(--shadow-xs);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ed-data-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.ed-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-subtle);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-hairline);
+}
+
+.ed-chip-mandatory {
+  background-color: var(--teal-50);
+  color: var(--teal-800);
+  border-color: var(--teal-100);
+}
+
+.ed-nav-link.is-current {
+  color: var(--navy-950);
+  font-weight: 700;
+  background-color: var(--surface-subtle);
+}
+
 /* ============================================================================
    Subtle Entrance Motion
    ============================================================================ */
@@ -877,6 +1215,20 @@ h4,
   }
   .ed-auth-main {
     padding: 1.75rem 1rem 2.5rem;
+  }
+  .ed-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1040;
+    transform: translateX(-100%);
+    transition: transform var(--transition-base);
+    overflow-y: auto;
+  }
+  .ed-sidebar.is-open {
+    transform: translateX(0);
+    box-shadow: var(--shadow-md);
   }
 }
 

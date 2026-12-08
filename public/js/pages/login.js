@@ -1,5 +1,10 @@
 import { api } from '../core/api.js';
-import { fetchSession, logoutSession, formatRoleLabel } from '../core/auth.js';
+import {
+  fetchSession,
+  logoutSession,
+  formatRoleLabel,
+  resolvePostLoginRedirect,
+} from '../core/auth.js';
 import {
   escapeHtml,
   statusPillHtml,
@@ -13,10 +18,26 @@ import {
 const formPanel = document.getElementById('login-form-panel');
 const sessionPanel = document.getElementById('session-panel');
 const sessionSummary = document.getElementById('session-summary');
+const sessionPortalLink = document.getElementById('session-portal-link');
 const loginForm = document.getElementById('login-form');
 const alertBox = document.getElementById('login-alert');
 const submitBtn = document.getElementById('login-submit-btn');
 const logoutBtn = document.getElementById('login-logout-btn');
+
+function getRequestedNextParam() {
+  const params = new URLSearchParams(window.location.search || '');
+  return params.get('next');
+}
+
+function getReasonParam() {
+  const params = new URLSearchParams(window.location.search || '');
+  return params.get('reason');
+}
+
+function redirectToPortal(role) {
+  const destination = resolvePostLoginRedirect(role, getRequestedNextParam());
+  window.location.replace(destination);
+}
 
 function renderSessionView(sessionData) {
   const { user, profile } = sessionData;
@@ -41,40 +62,52 @@ function renderSessionView(sessionData) {
     rows.push(['Designation', escapeHtml(profile.designation)]);
   }
 
-  sessionSummary.innerHTML = `
-    <div class="border rounded-2 overflow-hidden">
-      <table class="ed-table mb-0">
-        <tbody>
-          ${rows
-            .map(
-              ([label, val]) => `
-                <tr>
-                  <td class="text-secondary fw-semibold">${label}</td>
-                  <td class="text-end">${val}</td>
-                </tr>`
-            )
-            .join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
+  if (sessionPortalLink) {
+    sessionPortalLink.setAttribute('href', resolvePostLoginRedirect(user.role, getRequestedNextParam()));
+  }
 
-  formPanel.classList.add('ed-hidden');
-  sessionPanel.classList.remove('ed-hidden');
+  if (sessionSummary) {
+    sessionSummary.innerHTML = `
+      <div class="border rounded-2 overflow-hidden">
+        <table class="ed-table mb-0">
+          <tbody>
+            ${rows
+              .map(
+                ([label, val]) => `
+                  <tr>
+                    <td class="text-secondary fw-semibold">${label}</td>
+                    <td class="text-end">${val}</td>
+                  </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  if (formPanel) formPanel.classList.add('ed-hidden');
+  if (sessionPanel) sessionPanel.classList.remove('ed-hidden');
 }
 
 function showLoginForm() {
-  sessionPanel.classList.add('ed-hidden');
-  formPanel.classList.remove('ed-hidden');
+  if (sessionPanel) sessionPanel.classList.add('ed-hidden');
+  if (formPanel) formPanel.classList.remove('ed-hidden');
 }
 
 async function init() {
   bindPasswordToggles();
 
+  if (getReasonParam() === 'session_expired') {
+    renderAlert(alertBox, 'Your session has expired. Please sign in again to continue.', 'warning');
+  }
+
   try {
     const existing = await fetchSession();
     if (existing?.user) {
       renderSessionView(existing);
+      redirectToPortal(existing.user.role);
+      return;
     }
   } catch {
     showLoginForm();
@@ -111,10 +144,10 @@ async function init() {
 
       setButtonLoading(submitBtn, true, 'Signing in...');
       try {
-        const res = await api.post('/api/auth/login', { email, password });
+        const res = await api.post('/api/auth/login', { email, password }, { skipAuthRedirect: true });
         if (res?.data?.user) {
           loginForm.reset();
-          renderSessionView(res.data);
+          redirectToPortal(res.data.user.role);
         }
       } catch (err) {
         applyFieldErrors(loginForm, err.details);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>University Placement &amp; Recruitment Management System</title>
+  <title>Placely — Your Campus. Your Career. | Student Placement Management System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,10 +17,10 @@
     <nav class="navbar navbar-expand-lg py-2" aria-label="Primary Navigation">
       <div class="container">
         <a class="ed-brand" href="/">
-          <span class="ed-crest" aria-hidden="true">SP</span>
+          <span class="ed-crest" aria-hidden="true">P</span>
           <span class="ed-brand-text">
-            <span class="ed-brand-title">Placement Office</span>
-            <span class="ed-brand-subtitle">Student Placement &amp; Recruitment</span>
+            <span class="ed-brand-title">Placely</span>
+            <span class="ed-brand-subtitle">Your Campus. Your Career.</span>
           </span>
         </a>
 
@@ -38,9 +38,12 @@
 
         <div class="collapse navbar-collapse" id="mastheadNav">
           <ul class="navbar-nav mx-lg-auto my-2 my-lg-0 gap-lg-1">
-            <li class="nav-item"><a class="ed-nav-link d-block" href="#portals">Role Portals</a></li>
-            <li class="nav-item"><a class="ed-nav-link d-block" href="#channels">Recruitment Channels</a></li>
-            <li class="nav-item"><a class="ed-nav-link d-block" href="#governance">Governance</a></li>
+            <li class="nav-item"><a class="ed-nav-link d-block is-current" href="/" aria-current="page">Home</a></li>
+            <li class="nav-item"><a class="ed-nav-link d-block" href="/jobs.html">Jobs</a></li>
+            <li class="nav-item"><a class="ed-nav-link d-block" href="/companies.html">Companies</a></li>
+            <li class="nav-item"><a class="ed-nav-link d-block" href="/insights.html">Insights</a></li>
+            <li class="nav-item"><a class="ed-nav-link d-block" href="/about.html">About</a></li>
+            <li class="nav-item"><a class="ed-nav-link d-block" href="/contact.html">Contact</a></li>
           </ul>
 
           <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0" id="masthead-auth-actions">
@@ -58,43 +61,39 @@
       <div class="container">
         <div class="row align-items-center g-5">
           <div class="col-lg-7 ed-reveal">
-            <span class="ed-eyebrow">University Career &amp; Placement Cell</span>
+            <span class="ed-eyebrow" id="hero-institution-eyebrow">Placely &middot; Your Campus. Your Career.</span>
             <h1 class="ed-hero-title">
               Structured campus placements and
               <span class="ed-italic-accent">verified employer recruitment</span>,
               governed in one ledger.
             </h1>
-            <p class="ed-hero-lead">
+            <p class="ed-hero-lead" id="hero-institution-lead">
               A unified institutional platform connecting students, verified hiring partners, and the
               Placement Office—from academic eligibility checks and private resume review to
               scheduled interview rounds and formal placement offers.
             </p>
             <div class="d-flex flex-wrap gap-3 ed-hero-actions">
-              <a href="/register-student.html" class="ed-btn ed-btn-navy">Register as Student</a>
-              <a href="/register-recruiter.html" class="ed-btn ed-btn-teal">Recruiter Onboarding</a>
-              <a href="/login.html" class="ed-btn ed-btn-outline">Member Sign In</a>
+              <a href="/jobs.html" class="ed-btn ed-btn-navy">Explore Open Roles</a>
+              <a href="/register-student.html" class="ed-btn ed-btn-teal">Register as Student</a>
+              <a href="/register-recruiter.html" class="ed-btn ed-btn-outline">Recruiter Onboarding</a>
             </div>
           </div>
 
+          <!-- Live Public Summary Ledger -->
           <div class="col-lg-5 ed-reveal ed-reveal-delay-1">
-            <aside class="ed-ledger-card" aria-label="Participating Academic Departments">
+            <aside class="ed-ledger-card" aria-label="Live Placement Summary">
               <div class="ed-ledger-header">
                 <div>
-                  <span class="ed-eyebrow ed-eyebrow-light">Live Registry</span>
-                  <h2 class="mt-1">Academic Departments</h2>
+                  <span class="ed-eyebrow ed-eyebrow-light">Live Public Ledger</span>
+                  <h2 class="mt-1">Platform Snapshot</h2>
                 </div>
-                <span class="ed-pill ed-pill-legacy" id="live-system-status">Checking...</span>
+                <span class="ed-pill ed-pill-teal" id="summary-academic-year">Live Data</span>
               </div>
-              <div class="ed-ledger-body">
-                <p class="small text-secondary mb-3">
-                  Participating departments currently registered in the university placement database:
-                </p>
-                <ul class="ed-dept-list" id="live-departments-list">
-                  <li class="ed-dept-item text-secondary">Loading registered departments...</li>
-                </ul>
-                <div class="d-flex align-items-center justify-content-between pt-3 mt-3 border-top small text-secondary">
-                  <span>Registered Departments</span>
-                  <strong class="text-dark ed-tabular" id="live-departments-count">—</strong>
+              <div class="ed-ledger-body" id="public-summary-body">
+                <div class="ed-skeleton-group p-0" role="status" aria-label="Loading public summary">
+                  <div class="ed-skeleton ed-skeleton-lg"></div>
+                  <div class="ed-skeleton ed-skeleton-md"></div>
+                  <div class="ed-skeleton ed-skeleton-lg"></div>
                 </div>
               </div>
             </aside>
@@ -103,181 +102,98 @@
       </div>
     </section>
 
-    <!-- Three Dedicated Portals -->
-    <section class="ed-section" id="portals">
+    <!-- Live Approved & Open Placement Opportunities -->
+    <section class="ed-section" id="open-opportunities">
       <div class="container">
-        <div class="row mb-4 mb-lg-5 align-items-end g-3">
-          <div class="col-lg-7">
-            <span class="ed-eyebrow">Three Distinct Experiences</span>
-            <h2 class="ed-section-title">Purpose-built workspaces for every participant</h2>
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+          <div>
+            <span class="ed-eyebrow">Approved &amp; Open Roles</span>
+            <h2 class="ed-section-title mb-0">Latest Placement Opportunities</h2>
           </div>
-          <div class="col-lg-5">
-            <p class="ed-section-intro mb-0">
-              Strict role-based access separates student portfolios, verified recruiter pipelines,
-              and Placement Office approvals without overlapping permissions.
-            </p>
-          </div>
+          <a href="/jobs.html" class="ed-btn ed-btn-outline ed-btn-sm">View All Opportunities &rarr;</a>
         </div>
-
-        <div class="row g-4">
-          <div class="col-md-6 col-lg-4">
-            <article class="ed-role-card">
-              <span class="ed-role-num">01 / STUDENT PORTAL</span>
-              <h3>Students &amp; Candidates</h3>
-              <p class="small text-secondary mb-0">
-                Maintain verified academic credentials, portfolio projects, and private PDF resumes
-                with real-time eligibility clarity before applying.
-              </p>
-              <ul class="ed-check-list">
-                <li>Profile, academics, skills, and project portfolio</li>
-                <li>Claim existing university records with verification</li>
-                <li>Server-side eligibility check on every approved drive</li>
-                <li>Track applications, interview rounds, and offers</li>
-              </ul>
-              <a href="/register-student.html" class="ed-btn ed-btn-outline w-100">Student Registration</a>
-            </article>
-          </div>
-
-          <div class="col-md-6 col-lg-4">
-            <article class="ed-role-card">
-              <span class="ed-role-num">02 / RECRUITER PORTAL</span>
-              <h3>Employers &amp; Recruiters</h3>
-              <p class="small text-secondary mb-0">
-                Onboard your company, publish Campus or Direct roles for Placement Office review,
-                and manage candidates through structured hiring stages.
-              </p>
-              <ul class="ed-check-list">
-                <li>Company profile &amp; Admin verification workflow</li>
-                <li>Define CGPA, backlog, department &amp; skill criteria</li>
-                <li>Search opted-in eligible students &amp; authorized resumes</li>
-                <li>Shortlist, schedule interviews &amp; issue formal offers</li>
-              </ul>
-              <a href="/register-recruiter.html" class="ed-btn ed-btn-outline w-100">Recruiter Registration</a>
-            </article>
-          </div>
-
-          <div class="col-md-12 col-lg-4">
-            <article class="ed-role-card">
-              <span class="ed-role-num">03 / PLACEMENT OFFICE</span>
-              <h3>Administrators &amp; Officers</h3>
-              <p class="small text-secondary mb-0">
-                Retain institutional oversight across employer verification, drive approvals,
-                student records, and complete audit trails.
-              </p>
-              <ul class="ed-check-list">
-                <li>Explicit approval gate for all Campus &amp; Direct jobs</li>
-                <li>Review legacy university records safely without overwrites</li>
-                <li>CLI-provisioned officer accounts (no public admin signup)</li>
-                <li>Full audit logging for administrative decisions</li>
-              </ul>
-              <a href="/login.html" class="ed-btn ed-btn-navy w-100">Officer Sign In</a>
-            </article>
-          </div>
-        </div>
+        <div id="landing-jobs-container"></div>
       </div>
     </section>
 
-    <!-- Dual-Channel Recruitment Band -->
-    <section class="ed-section ed-section-navy" id="channels">
+    <!-- Verified Companies Preview -->
+    <section class="ed-section ed-section-subtle" id="verified-companies">
+      <div class="container">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+          <div>
+            <span class="ed-eyebrow">Verified Hiring Partners</span>
+            <h2 class="ed-section-title mb-0">Verified Companies</h2>
+          </div>
+          <a href="/companies.html" class="ed-btn ed-btn-outline ed-btn-sm">Browse All Companies &rarr;</a>
+        </div>
+        <div id="landing-companies-container"></div>
+      </div>
+    </section>
+
+    <!-- Published Public Announcements -->
+    <section class="ed-section" id="announcements">
+      <div class="container">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+          <div>
+            <span class="ed-eyebrow">Placement Office Notices</span>
+            <h2 class="ed-section-title mb-0">Published Announcements</h2>
+          </div>
+          <a href="/insights.html" class="ed-btn ed-btn-outline ed-btn-sm">Placement Insights &rarr;</a>
+        </div>
+        <div id="landing-announcements-container"></div>
+      </div>
+    </section>
+
+    <!-- Three Dedicated Portals -->
+    <section class="ed-section ed-section-navy" id="portals">
       <div class="container">
         <div class="row mb-4 mb-lg-5 align-items-end g-3">
           <div class="col-lg-7">
-            <span class="ed-eyebrow ed-eyebrow-light">Dual-Channel Recruitment</span>
-            <h2 class="ed-section-title">Campus drives and direct hiring under one approval policy</h2>
+            <span class="ed-eyebrow ed-eyebrow-light">Three Dedicated Workspaces</span>
+            <h2 class="ed-section-title">Purpose-built portals for every participant</h2>
           </div>
           <div class="col-lg-5">
             <p class="mb-0 text-white-50">
-              Every job posting—whether scheduled on campus or posted directly by a verified
-              recruiter—remains Pending until explicitly approved by the Placement Office.
+              Strict role-based access separates student portfolios, verified recruiter pipelines,
+              and Placement Office governance without overlapping permissions.
             </p>
           </div>
         </div>
 
         <div class="row g-4">
-          <div class="col-lg-6">
-            <div class="ed-channel-panel">
-              <div class="d-flex align-items-center justify-content-between mb-3">
-                <span class="ed-pill ed-pill-teal">Campus Channel</span>
-                <span class="small text-white-50 ed-tabular">Venue &amp; Drive Date</span>
-              </div>
-              <h3 class="h3 mb-3">College-Organized Campus Drives</h3>
-              <p class="mb-3">
-                Coordinated directly with the Placement Cell for scheduled campus visits, cohort
-                eligibility screening, and structured multi-round interviews.
+          <div class="col-md-6 col-lg-4">
+            <div class="ed-channel-panel h-100 d-flex flex-column">
+              <span class="ed-eyebrow ed-eyebrow-light mb-2">01 / Student Portal</span>
+              <h3 class="h4 mb-2">Students &amp; Candidates</h3>
+              <p class="small mb-4 flex-grow-1">
+                Maintain academic credentials, skills, projects, and private PDF resumes with
+                real-time eligibility checks before applying to approved drives.
               </p>
-              <ul class="mb-0 ps-3 small">
-                <li class="mb-2">Dedicated campus drive date, venue, and department eligibility rules</li>
-                <li class="mb-2">Unified application, interview, and offer tracking per cohort</li>
-                <li>Preserves existing historical campus placement records intact</li>
-              </ul>
+              <a href="/register-student.html" class="ed-btn ed-btn-outline-light ed-btn-sm">Student Registration</a>
             </div>
           </div>
 
-          <div class="col-lg-6">
-            <div class="ed-channel-panel">
-              <div class="d-flex align-items-center justify-content-between mb-3">
-                <span class="ed-pill ed-pill-teal">Direct Channel</span>
-                <span class="small text-white-50 ed-tabular">Verified Employers</span>
-              </div>
-              <h3 class="h3 mb-3">Independent Direct Company Recruitment</h3>
-              <p class="mb-3">
-                Enables verified partner companies to publish full-time, internship, and
-                intern-to-hire openings year-round with Placement Office moderation.
+          <div class="col-md-6 col-lg-4">
+            <div class="ed-channel-panel h-100 d-flex flex-column">
+              <span class="ed-eyebrow ed-eyebrow-light mb-2">02 / Recruiter Portal</span>
+              <h3 class="h4 mb-2">Verified Employers</h3>
+              <p class="small mb-4 flex-grow-1">
+                Onboard your organization, publish Campus or Direct roles for Placement Office
+                approval, review applicants, schedule interviews, and issue offers.
               </p>
-              <ul class="mb-0 ps-3 small">
-                <li class="mb-2">Requires both Recruiter and Company verification before posting</li>
-                <li class="mb-2">Mandatory Admin review before any Direct role becomes visible</li>
-                <li>Re-editing an approved posting automatically returns it to Pending review</li>
-              </ul>
+              <a href="/register-recruiter.html" class="ed-btn ed-btn-outline-light ed-btn-sm">Recruiter Onboarding</a>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Governance & Security Commitments -->
-    <section class="ed-section ed-section-subtle" id="governance">
-      <div class="container">
-        <div class="mb-4">
-          <span class="ed-eyebrow">Institutional Standards</span>
-          <h2 class="ed-section-title">Built for academic accountability and privacy</h2>
-        </div>
-
-        <div class="row g-3 g-lg-4">
-          <div class="col-sm-6 col-lg-3">
-            <div class="ed-trust-item">
-              <h3>Private Document Vault</h3>
-              <p>
-                Student PDF resumes and offer letters are stored outside public web roots and
-                streamed only after server-side ownership or recruiter authorization checks.
+          <div class="col-md-12 col-lg-4">
+            <div class="ed-channel-panel h-100 d-flex flex-column">
+              <span class="ed-eyebrow ed-eyebrow-light mb-2">03 / Placement Office</span>
+              <h3 class="h4 mb-2">Administrators &amp; Officers</h3>
+              <p class="small mb-4 flex-grow-1">
+                Govern company and recruiter verification, drive approvals, announcements,
+                cohort-safe analytics, and auditable placement reporting.
               </p>
-            </div>
-          </div>
-          <div class="col-sm-6 col-lg-3">
-            <div class="ed-trust-item">
-              <h3>Server-Side Eligibility</h3>
-              <p>
-                CGPA, active backlogs, department restrictions, graduation years, and mandatory
-                skills are evaluated atomically on the server at submission time.
-              </p>
-            </div>
-          </div>
-          <div class="col-sm-6 col-lg-3">
-            <div class="ed-trust-item">
-              <h3>Session &amp; RBAC Security</h3>
-              <p>
-                Passwords are protected with bcrypt, sessions persist in MySQL with httpOnly
-                cookies, and strict role guards isolate every portal endpoint.
-              </p>
-            </div>
-          </div>
-          <div class="col-sm-6 col-lg-3">
-            <div class="ed-trust-item">
-              <h3>Non-Destructive Legacy Care</h3>
-              <p>
-                Existing university placement records remain preserved and unlinked until explicitly
-                verified by the student or reviewed by a Placement Officer.
-              </p>
+              <a href="/login.html" class="ed-btn ed-btn-teal ed-btn-sm">Member Sign In</a>
             </div>
           </div>
         </div>
@@ -286,15 +202,18 @@
   </main>
 
   <footer class="ed-footer">
-    <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+    <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
       <div>
-        <strong class="text-dark">Student Placement &amp; Recruitment Management System</strong>
-        <span class="ms-2">University Career &amp; Placement Cell</span>
+        <strong class="text-dark">Placely</strong>
+        <span class="ms-2">Your Campus. Your Career. &middot; Student Placement Management System</span>
       </div>
-      <div class="d-flex gap-3">
-        <a href="/login.html" class="text-decoration-none text-secondary">Sign In</a>
-        <a href="/register-student.html" class="text-decoration-none text-secondary">Student Register</a>
-        <a href="/register-recruiter.html" class="text-decoration-none text-secondary">Recruiter Register</a>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="/jobs.html" class="text-decoration-none text-secondary">Jobs</a>
+        <a href="/companies.html" class="text-decoration-none text-secondary">Companies</a>
+        <a href="/insights.html" class="text-decoration-none text-secondary">Insights</a>
+        <a href="/about.html" class="text-decoration-none text-secondary">About</a>
+        <a href="/contact.html" class="text-decoration-none text-secondary">Contact</a>
+        <a href="/login.html" class="text-decoration-none text-dark fw-semibold">Sign In</a>
       </div>
     </div>
   </footer>
