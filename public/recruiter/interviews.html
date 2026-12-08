@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interviews Management — Placely | Student Placement Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/editorial.css">
+</head>
+<body>
+  <div class="ed-portal">
+    <aside class="ed-sidebar" id="ed-portal-sidebar" aria-label="Recruiter Portal Sidebar"></aside>
+
+    <div class="ed-portal-body">
+      <header class="ed-portal-topbar" id="ed-portal-topbar"></header>
+
+      <main class="ed-portal-main">
+        <div class="container-fluid px-0">
+          <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+              <span class="ed-eyebrow">Interview Pipeline</span>
+              <h2 class="h3 ed-serif mb-1">Interviews Management</h2>
+              <p class="small text-secondary mb-0">
+                Schedule interview rounds for eligible applicants, reschedule dates, and record Pass, Fail, or Pending outcomes with feedback.
+              </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="/recruiter/applicants.html" class="ed-btn ed-btn-outline ed-btn-sm">View Applicants</a>
+              <a href="/recruiter/offers.html" class="ed-btn ed-btn-outline ed-btn-sm">Manage Offers</a>
+              <button type="button" id="ri-open-schedule-btn" class="ed-btn ed-btn-navy ed-btn-sm ed-hidden">Schedule Interview</button>
+            </div>
+          </div>
+
+          <div id="rec-iv-global-alert"></div>
+
+          <!-- Verification-Required Gate -->
+          <section id="rec-iv-unverified-gate" class="ed-data-card ed-hidden" aria-live="polite">
+            <span class="ed-eyebrow">Verification Required</span>
+            <h3 class="h4 ed-serif mb-2 mt-1">Interview Management Locked Pending Verification</h3>
+            <p class="small text-secondary mb-3" id="rec-iv-unverified-text">
+              Both your recruiter account and company must be verified by the Placement Office before you can schedule or manage interviews.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="/recruiter/company.html" class="ed-btn ed-btn-navy ed-btn-sm">Review Verification Status</a>
+              <a href="/recruiter/dashboard.html" class="ed-btn ed-btn-outline ed-btn-sm">Return to Dashboard</a>
+            </div>
+          </section>
+
+          <!-- Verified Workspace -->
+          <div id="rec-iv-workspace" class="ed-hidden">
+            <!-- Schedule Interview Panel -->
+            <section id="ri-schedule-section" class="ed-data-card mb-4 ed-hidden" aria-labelledby="ri-schedule-title">
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                <div>
+                  <span class="ed-eyebrow">New Round</span>
+                  <h3 class="h4 ed-serif mb-1 mt-1" id="ri-schedule-title">Schedule Interview</h3>
+                  <p class="small text-secondary mb-0">
+                    Scheduling an interview notifies the student automatically and advances <strong>Applied</strong>, <strong>Under Review</strong>, or <strong>Shortlisted</strong> applications to <strong>Interview Scheduled</strong>.
+                  </p>
+                </div>
+                <button type="button" id="ri-cancel-schedule-btn" class="ed-btn ed-btn-outline ed-btn-sm">Close</button>
+              </div>
+
+              <div id="ri-schedule-alert"></div>
+
+              <form id="ri-schedule-form" novalidate>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="ri-sched-drive" class="ed-label">1. Select Placement Drive <span class="ed-required">*</span></label>
+                    <select id="ri-sched-drive" name="drive_id" class="ed-select" required>
+                      <option value="">Select a company drive...</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="ri-sched-app" class="ed-label">2. Select Eligible Applicant <span class="ed-required">*</span></label>
+                    <select id="ri-sched-app" name="application_id" class="ed-select" required disabled>
+                      <option value="">Choose a drive first...</option>
+                    </select>
+                    <div class="form-text">Rejected and Withdrawn applications cannot be scheduled for interviews.</div>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ri-sched-round" class="ed-label">Round Name <span class="ed-required">*</span></label>
+                    <input type="text" id="ri-sched-round" name="round_name" class="ed-input" maxlength="50" required placeholder="e.g., Technical Round 1">
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ri-sched-date" class="ed-label">Interview Date <span class="ed-required">*</span></label>
+                    <input type="date" id="ri-sched-date" name="interview_date" class="ed-input ed-tabular" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ri-sched-time" class="ed-label">Interview Time (24h)</label>
+                    <input type="time" id="ri-sched-time" name="interview_time" class="ed-input ed-tabular">
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ri-sched-mode" class="ed-label">Interview Mode <span class="ed-required">*</span></label>
+                    <select id="ri-sched-mode" name="interview_mode" class="ed-select" required>
+                      <option value="Online">Online</option>
+                      <option value="In-Person">In-Person</option>
+                      <option value="Phone">Phone</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ri-sched-venue" class="ed-label">Meeting Link or Venue</label>
+                    <input type="text" id="ri-sched-venue" name="meeting_link_or_venue" class="ed-input" maxlength="255" placeholder="https://... or Seminar Hall B">
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ri-sched-interviewer" class="ed-label">Interviewer Name</label>
+                    <input type="text" id="ri-sched-interviewer" name="interviewer_name" class="ed-input" maxlength="100" placeholder="e.g., Priya Nair">
+                  </div>
+                  <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+                    <button type="button" id="ri-reset-schedule-btn" class="ed-btn ed-btn-outline ed-btn-sm">Reset</button>
+                    <button type="submit" id="ri-submit-schedule-btn" class="ed-btn ed-btn-navy ed-btn-sm">Schedule Interview</button>
+                  </div>
+                </div>
+              </form>
+            </section>
+
+            <!-- Edit Interview / Record Result Panel -->
+            <section id="ri-edit-section" class="ed-data-card mb-4 ed-hidden" aria-labelledby="ri-edit-title">
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                <div>
+                  <span class="ed-eyebrow">Update &amp; Evaluation</span>
+                  <h3 class="h4 ed-serif mb-1 mt-1" id="ri-edit-title">Edit Interview &amp; Record Result</h3>
+                  <p class="small text-secondary mb-0" id="ri-edit-subtitle">
+                    Updating the interview date or result automatically notifies the student.
+                  </p>
+                </div>
+                <button type="button" id="ri-cancel-edit-btn" class="ed-btn ed-btn-outline ed-btn-sm">Close</button>
+              </div>
+
+              <div id="ri-edit-alert"></div>
+
+              <form id="ri-edit-form" novalidate>
+                <input type="hidden" id="ri-edit-id" name="interview_id">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label for="ri-edit-round" class="ed-label">Round Name <span class="ed-required">*</span></label>
+                    <input type="text" id="ri-edit-round" name="round_name" class="ed-input" maxlength="50" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ri-edit-date" class="ed-label">Interview Date <span class="ed-required">*</span></label>
+                    <input type="date" id="ri-edit-date" name="interview_date" class="ed-input ed-tabular" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ri-edit-time" class="ed-label">Interview Time (24h)</label>
+                    <input type="time" id="ri-edit-time" name="interview_time" class="ed-input ed-tabular">
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ri-edit-mode" class="ed-label">Interview Mode <span class="ed-required">*</span></label>
+                    <select id="ri-edit-mode" name="interview_mode" class="ed-select" required>
+                      <option value="Online">Online</option>
+                      <option value="In-Person">In-Person</option>
+                      <option value="Phone">Phone</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ri-edit-venue" class="ed-label">Meeting Link or Venue</label>
+                    <input type="text" id="ri-edit-venue" name="meeting_link_or_venue" class="ed-input" maxlength="255">
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ri-edit-interviewer" class="ed-label">Interviewer Name</label>
+                    <input type="text" id="ri-edit-interviewer" name="interviewer_name" class="ed-input" maxlength="100">
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ri-edit-result" class="ed-label">Interview Result <span class="ed-required">*</span></label>
+                    <select id="ri-edit-result" name="result" class="ed-select" required>
+                      <option value="Pending">Pending</option>
+                      <option value="Pass">Pass</option>
+                      <option value="Fail">Fail</option>
+                    </select>
+                  </div>
+                  <div class="col-md-8">
+                    <label for="ri-edit-feedback" class="ed-label">Interviewer Feedback</label>
+                    <textarea id="ri-edit-feedback" name="feedback" class="ed-input" rows="3" maxlength="2000" placeholder="Evaluation notes and feedback (max 2000 characters)..."></textarea>
+                  </div>
+                  <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+                    <button type="button" id="ri-cancel-edit-footer-btn" class="ed-btn ed-btn-outline ed-btn-sm">Cancel</button>
+                    <button type="submit" id="ri-submit-edit-btn" class="ed-btn ed-btn-navy ed-btn-sm">Save Changes</button>
+                  </div>
+                </div>
+              </form>
+            </section>
+
+            <!-- Filter Bar -->
+            <div class="ed-filter-bar mb-4">
+              <div class="row g-3 align-items-end">
+                <div class="col-md-6 col-lg-5">
+                  <label for="ri-filter-drive" class="ed-label">Filter by Placement Drive</label>
+                  <select id="ri-filter-drive" class="ed-select">
+                    <option value="">All Company Drives</option>
+                  </select>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                  <label for="ri-filter-result" class="ed-label">Filter by Result</label>
+                  <select id="ri-filter-result" class="ed-select">
+                    <option value="">All Results</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Pass">Pass</option>
+                    <option value="Fail">Fail</option>
+                  </select>
+                </div>
+                <div class="col-md-2 col-lg-4 d-flex justify-content-md-end">
+                  <button type="button" id="ri-clear-filters-btn" class="ed-btn ed-btn-outline ed-btn-sm">Clear Filters</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="small text-secondary mb-3" id="ri-count-meta">Loading interviews...</div>
+            <div id="ri-list-container"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/pages/recruiter/interviews.js"></script>
+</body>
+</html>
