@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Students &amp; Departments — Placely | Student Placement Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/editorial.css">
+</head>
+<body>
+  <div class="ed-portal">
+    <aside class="ed-sidebar" id="ed-portal-sidebar" aria-label="Admin Portal Sidebar"></aside>
+
+    <div class="ed-portal-body">
+      <header class="ed-portal-topbar" id="ed-portal-topbar"></header>
+
+      <main class="ed-portal-main">
+        <div class="container-fluid px-0">
+          <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+              <span class="ed-eyebrow">Academic Governance</span>
+              <h2 class="h3 ed-serif mb-1">Students &amp; Departments</h2>
+              <p class="small text-secondary mb-0">
+                Maintain verified academic records for Linked and Legacy Unlinked students, and manage the institutional department catalog. Student identity and credentials remain immutable.
+              </p>
+            </div>
+            <a href="/admin/dashboard.html" class="ed-btn ed-btn-outline ed-btn-sm">&larr; Dashboard</a>
+          </div>
+
+          <!-- Accessible Tab Switcher -->
+          <div class="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Students and Departments">
+            <button
+              type="button"
+              id="as-tab-students"
+              class="ed-btn ed-btn-navy ed-btn-sm"
+              role="tab"
+              aria-selected="true"
+              aria-controls="as-panel-students"
+            >
+              Student Academic Directory
+            </button>
+            <button
+              type="button"
+              id="as-tab-departments"
+              class="ed-btn ed-btn-outline ed-btn-sm"
+              role="tab"
+              aria-selected="false"
+              aria-controls="as-panel-departments"
+            >
+              Department Catalog
+            </button>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- PANEL 1: STUDENT ACADEMIC MANAGEMENT                         -->
+          <!-- ============================================================ -->
+          <section id="as-panel-students" role="tabpanel" aria-labelledby="as-tab-students">
+            <div id="as-stu-alert"></div>
+            <div id="as-stu-retry-wrap" class="mb-4 ed-hidden">
+              <button type="button" id="as-stu-retry-btn" class="ed-btn ed-btn-navy ed-btn-sm">Retry Loading Students</button>
+            </div>
+
+            <!-- Edit Student Academic Record Panel (Strictly 8 Editable Fields) -->
+            <section id="as-edit-section" class="ed-data-card mb-4 ed-hidden" aria-labelledby="as-edit-title">
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                <div>
+                  <span class="ed-eyebrow">Academic Record Editor</span>
+                  <h3 class="h4 ed-serif mb-1 mt-1" id="as-edit-title">Update Student Academic Details</h3>
+                  <p class="small text-secondary mb-0" id="as-edit-identity">
+                    Identity fields (email, student ID, account link) are read-only and cannot be changed.
+                  </p>
+                </div>
+                <button type="button" id="as-edit-close" class="ed-btn ed-btn-outline ed-btn-sm">Close</button>
+              </div>
+
+              <div id="as-edit-alert"></div>
+
+              <form id="as-edit-form" novalidate>
+                <input type="hidden" id="as-e-student-id" name="target_student_id">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label for="as-e-roll" class="ed-label">Roll Number (Max 30)</label>
+                    <input type="text" id="as-e-roll" name="roll_number" class="ed-input ed-tabular" maxlength="30">
+                  </div>
+                  <div class="col-md-4">
+                    <label for="as-e-dept" class="ed-label">Department</label>
+                    <select id="as-e-dept" name="department_id" class="ed-select">
+                      <option value="">Select department...</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="as-e-cgpa" class="ed-label">CGPA (0–9.99)</label>
+                    <input type="number" id="as-e-cgpa" name="cgpa" class="ed-input ed-tabular" min="0" max="9.99" step="0.01">
+                    <div class="ed-help">Maximum 9.99 (DECIMAL(3,2)).</div>
+                  </div>
+                  <div class="col-sm-6 col-md-3">
+                    <label for="as-e-grad-year" class="ed-label">Graduation Year</label>
+                    <input type="number" id="as-e-grad-year" name="graduation_year" class="ed-input ed-tabular" min="2000" max="2100">
+                  </div>
+                  <div class="col-sm-6 col-md-3">
+                    <label for="as-e-sem" class="ed-label">Current Semester (1–12)</label>
+                    <input type="number" id="as-e-sem" name="current_semester" class="ed-input ed-tabular" min="1" max="12">
+                  </div>
+                  <div class="col-sm-6 col-md-2">
+                    <label for="as-e-tenth" class="ed-label">10th % (0–100)</label>
+                    <input type="number" id="as-e-tenth" name="tenth_percentage" class="ed-input ed-tabular" min="0" max="100" step="0.01">
+                  </div>
+                  <div class="col-sm-6 col-md-2">
+                    <label for="as-e-twelfth" class="ed-label">12th % (0–100)</label>
+                    <input type="number" id="as-e-twelfth" name="twelfth_percentage" class="ed-input ed-tabular" min="0" max="100" step="0.01">
+                  </div>
+                  <div class="col-sm-6 col-md-2">
+                    <label for="as-e-backlogs" class="ed-label">Backlogs (0–50)</label>
+                    <input type="number" id="as-e-backlogs" name="active_backlogs" class="ed-input ed-tabular" min="0" max="50">
+                  </div>
+                  <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+                    <button type="button" id="as-edit-cancel-btn" class="ed-btn ed-btn-outline ed-btn-sm">Cancel</button>
+                    <button type="submit" id="as-edit-submit-btn" class="ed-btn ed-btn-navy ed-btn-sm">Save Academic Record</button>
+                  </div>
+                </div>
+              </form>
+            </section>
+
+            <!-- Student Filters -->
+            <form id="as-stu-filter-form" class="ed-filter-bar mb-4" novalidate>
+              <div class="row g-3 align-items-end">
+                <div class="col-md-6 col-lg-3">
+                  <label for="as-f-q" class="ed-label">Search Student</label>
+                  <input type="search" id="as-f-q" name="q" class="ed-input" maxlength="100" placeholder="Name, email, roll number...">
+                </div>
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                  <label for="as-f-dept" class="ed-label">Department</label>
+                  <select id="as-f-dept" name="department_id" class="ed-select">
+                    <option value="">All Departments</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                  <label for="as-f-grad-year" class="ed-label">Graduation Year</label>
+                  <input type="number" id="as-f-grad-year" name="graduation_year" class="ed-input ed-tabular" min="2000" max="2100" placeholder="e.g., 2027">
+                </div>
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                  <label for="as-f-account" class="ed-label">Account State</label>
+                  <select id="as-f-account" name="legacy_only" class="ed-select">
+                    <option value="">All Students</option>
+                    <option value="false">Linked Accounts</option>
+                    <option value="true">Legacy Unlinked</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 col-lg-2 d-flex flex-wrap justify-content-lg-end gap-2">
+                  <button type="button" id="as-f-reset" class="ed-btn ed-btn-outline ed-btn-sm">Clear</button>
+                  <button type="submit" id="as-f-apply" class="ed-btn ed-btn-navy ed-btn-sm">Filter</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="small text-secondary mb-3" id="as-stu-meta">Loading students...</div>
+            <div id="as-stu-list"></div>
+            <div id="as-stu-pagination" class="mt-3"></div>
+          </section>
+
+          <!-- ============================================================ -->
+          <!-- PANEL 2: DEPARTMENT CATALOG MANAGEMENT                       -->
+          <!-- ============================================================ -->
+          <section id="as-panel-departments" class="ed-hidden" role="tabpanel" aria-labelledby="as-tab-departments">
+            <div id="as-dept-alert"></div>
+
+            <!-- Create Department Form -->
+            <section class="ed-data-card mb-4" aria-labelledby="as-dept-create-title">
+              <span class="ed-eyebrow">Add Academic Unit</span>
+              <h3 class="h5 ed-serif mb-1 mt-1" id="as-dept-create-title">Create Department</h3>
+              <p class="small text-secondary mb-3">
+                Departments cannot be deleted in order to preserve student and placement drive foreign-key integrity. You may rename existing departments below.
+              </p>
+              <form id="as-dept-create-form" class="row g-3 align-items-end" novalidate>
+                <div class="col-md-8">
+                  <label for="as-dept-new-name" class="ed-label">Department Name (2–100 characters) <span class="ed-required">*</span></label>
+                  <input type="text" id="as-dept-new-name" name="department_name" class="ed-input" minlength="2" maxlength="100" required placeholder="e.g., Data Science &amp; AI">
+                </div>
+                <div class="col-md-4 d-flex justify-content-md-end">
+                  <button type="submit" id="as-dept-create-btn" class="ed-btn ed-btn-navy ed-btn-sm">Add Department</button>
+                </div>
+              </form>
+            </section>
+
+            <div class="small text-secondary mb-3" id="as-dept-meta">Loading departments...</div>
+            <div id="as-dept-list"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/pages/admin/students.js"></script>
+</body>
+</html>

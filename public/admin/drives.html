@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Approvals &amp; Campus Drives — Placely | Student Placement Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/editorial.css">
+</head>
+<body>
+  <div class="ed-portal">
+    <aside class="ed-sidebar" id="ed-portal-sidebar" aria-label="Admin Portal Sidebar"></aside>
+
+    <div class="ed-portal-body">
+      <header class="ed-portal-topbar" id="ed-portal-topbar"></header>
+
+      <main class="ed-portal-main">
+        <div class="container-fluid px-0">
+          <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+              <span class="ed-eyebrow">Placement Drive Governance</span>
+              <h2 class="h3 ed-serif mb-1">Job Approvals &amp; Campus Drives</h2>
+              <p class="small text-secondary mb-0">
+                Review recruiter-submitted Campus and Direct postings, protect Legacy records, and publish Admin-initiated Campus placement drives for Verified companies.
+              </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="/admin/dashboard.html" class="ed-btn ed-btn-outline ed-btn-sm">&larr; Dashboard</a>
+              <button type="button" id="ad-toggle-create-btn" class="ed-btn ed-btn-navy ed-btn-sm">New Campus Drive</button>
+            </div>
+          </div>
+
+          <div id="ad-global-alert"></div>
+          <div id="ad-retry-wrap" class="mb-4 ed-hidden">
+            <button type="button" id="ad-retry-btn" class="ed-btn ed-btn-navy ed-btn-sm">Retry Loading Drives</button>
+          </div>
+
+          <!-- Admin Campus Drive Creation Panel -->
+          <section id="ad-create-section" class="ed-data-card mb-4 ed-hidden" aria-labelledby="ad-create-title">
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+              <div>
+                <span class="ed-eyebrow">Admin Campus Drive</span>
+                <h3 class="h4 ed-serif mb-1 mt-1" id="ad-create-title">Create Campus Placement Drive</h3>
+                <p class="small text-secondary mb-0">
+                  Admin-created Campus drives are immediately marked <strong>Approved</strong> and <strong>Open</strong> upon creation. Only <strong>Verified</strong> companies are eligible.
+                </p>
+              </div>
+              <button type="button" id="ad-close-create-btn" class="ed-btn ed-btn-outline ed-btn-sm">Close</button>
+            </div>
+
+            <div id="ad-no-verified-notice" class="ed-alert ed-alert-warning mb-3 ed-hidden" role="status">
+              <strong>No Verified Companies Available:</strong> You must verify at least one company before creating a Campus placement drive.
+              <a href="/admin/verifications.html?tab=companies" class="fw-semibold">Go to Company Verifications &rarr;</a>
+            </div>
+
+            <div id="ad-create-alert"></div>
+
+            <form id="ad-create-form" novalidate>
+              <div class="row g-3">
+                <div class="col-md-5">
+                  <label for="ad-c-company" class="ed-label">Verified Company <span class="ed-required">*</span></label>
+                  <select id="ad-c-company" name="company_id" class="ed-select" required>
+                    <option value="">Loading verified companies...</option>
+                  </select>
+                </div>
+                <div class="col-md-7">
+                  <label for="ad-c-title" class="ed-label">Job Title <span class="ed-required">*</span></label>
+                  <input type="text" id="ad-c-title" name="job_title" class="ed-input" maxlength="150" required placeholder="e.g., Graduate Software Engineer">
+                </div>
+
+                <div class="col-12">
+                  <label for="ad-c-desc" class="ed-label">Job Description</label>
+                  <textarea id="ad-c-desc" name="job_description" class="ed-textarea" rows="3" maxlength="5000" placeholder="Role responsibilities, selection rounds, and expectations..."></textarea>
+                </div>
+
+                <div class="col-sm-6 col-md-4">
+                  <label for="ad-c-job-type" class="ed-label">Job Type <span class="ed-required">*</span></label>
+                  <select id="ad-c-job-type" name="job_type" class="ed-select" required>
+                    <option value="Full-Time">Full-Time</option>
+                    <option value="Internship">Internship</option>
+                    <option value="Intern-to-Hire">Intern-to-Hire</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                  <label for="ad-c-work-mode" class="ed-label">Work Mode <span class="ed-required">*</span></label>
+                  <select id="ad-c-work-mode" name="work_mode" class="ed-select" required>
+                    <option value="On-Site">On-Site</option>
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="Remote">Remote</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label for="ad-c-location" class="ed-label">Location</label>
+                  <input type="text" id="ad-c-location" name="location" class="ed-input" maxlength="100" placeholder="e.g., Bengaluru">
+                </div>
+
+                <div class="col-sm-6 col-md-3">
+                  <label for="ad-c-package" class="ed-label">Package (LPA)</label>
+                  <input type="number" id="ad-c-package" name="package_lpa" class="ed-input ed-tabular" min="0" max="999.99" step="0.01">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label for="ad-c-stipend" class="ed-label">Monthly Stipend (INR)</label>
+                  <input type="number" id="ad-c-stipend" name="stipend_monthly" class="ed-input ed-tabular" min="0" max="99999999.99" step="100">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label for="ad-c-openings" class="ed-label">Openings</label>
+                  <input type="number" id="ad-c-openings" name="openings" class="ed-input ed-tabular" min="1" max="10000">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label for="ad-c-venue" class="ed-label">Campus Venue</label>
+                  <input type="text" id="ad-c-venue" name="venue" class="ed-input" maxlength="150" placeholder="Main Auditorium">
+                </div>
+
+                <div class="col-sm-6 col-md-3">
+                  <label for="ad-c-drive-date" class="ed-label">Drive Date</label>
+                  <input type="date" id="ad-c-drive-date" name="drive_date" class="ed-input ed-tabular">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label for="ad-c-deadline" class="ed-label">Application Deadline</label>
+                  <input type="date" id="ad-c-deadline" name="application_deadline" class="ed-input ed-tabular">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label for="ad-c-cgpa" class="ed-label">Min CGPA (0–9.99)</label>
+                  <input type="number" id="ad-c-cgpa" name="eligibility_cgpa" class="ed-input ed-tabular" min="0" max="9.99" step="0.01" placeholder="e.g., 7.50">
+                  <div class="ed-help">Maximum 9.99 (DECIMAL(3,2)).</div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label for="ad-c-backlogs" class="ed-label">Max Backlogs</label>
+                  <input type="number" id="ad-c-backlogs" name="max_backlogs" class="ed-input ed-tabular" min="0" max="50" placeholder="0">
+                </div>
+
+                <div class="col-sm-6 col-md-3">
+                  <label for="ad-c-min-year" class="ed-label">Min Graduation Year</label>
+                  <input type="number" id="ad-c-min-year" name="min_graduation_year" class="ed-input ed-tabular" min="2000" max="2100" placeholder="2026">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label for="ad-c-max-year" class="ed-label">Max Graduation Year</label>
+                  <input type="number" id="ad-c-max-year" name="max_graduation_year" class="ed-input ed-tabular" min="2000" max="2100" placeholder="2027">
+                </div>
+
+                <div class="col-12">
+                  <hr class="ed-rule my-2">
+                  <span class="ed-label d-block">Eligible Departments (leave all unchecked for all departments)</span>
+                  <div id="ad-c-depts-container" class="d-flex flex-wrap gap-3 pt-1 small">Loading departments...</div>
+                </div>
+
+                <div class="col-12">
+                  <hr class="ed-rule my-2">
+                  <label for="ad-c-skill-select" class="ed-label">Required Skills</label>
+                  <div class="row g-2 align-items-end mb-2">
+                    <div class="col-sm-6 col-md-5">
+                      <select id="ad-c-skill-select" class="ed-select">
+                        <option value="">Select skill from catalog...</option>
+                      </select>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                      <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="ad-c-skill-mandatory" checked>
+                        <label class="form-check-label small fw-semibold text-dark" for="ad-c-skill-mandatory">Mandatory Skill</label>
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <button type="button" id="ad-c-add-skill-btn" class="ed-btn ed-btn-outline ed-btn-sm w-100">Add Skill</button>
+                    </div>
+                  </div>
+                  <div id="ad-c-selected-skills" class="d-flex flex-wrap gap-2"></div>
+                </div>
+
+                <div class="col-12 d-flex flex-wrap justify-content-end gap-2 pt-2">
+                  <button type="button" id="ad-c-reset-btn" class="ed-btn ed-btn-outline ed-btn-sm">Reset Form</button>
+                  <button type="submit" id="ad-c-submit-btn" class="ed-btn ed-btn-teal ed-btn-sm">Publish Campus Drive</button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <!-- Filter Bar -->
+          <form id="ad-filter-form" class="ed-filter-bar mb-4" novalidate>
+            <div class="row g-3 align-items-end">
+              <div class="col-md-6 col-lg-3">
+                <label for="ad-f-search" class="ed-label">Search Drives</label>
+                <input type="search" id="ad-f-search" class="ed-input" maxlength="100" placeholder="Title, company, recruiter...">
+              </div>
+              <div class="col-sm-6 col-md-3 col-lg-2">
+                <label for="ad-f-approval" class="ed-label">Approval Status</label>
+                <select id="ad-f-approval" name="approval_status" class="ed-select">
+                  <option value="">All</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Rejected">Rejected</option>
+                  <option value="Legacy">Legacy</option>
+                </select>
+              </div>
+              <div class="col-sm-6 col-md-3 col-lg-2">
+                <label for="ad-f-type" class="ed-label">Channel</label>
+                <select id="ad-f-type" name="recruitment_type" class="ed-select">
+                  <option value="">All</option>
+                  <option value="Campus">Campus</option>
+                  <option value="Direct">Direct</option>
+                </select>
+              </div>
+              <div class="col-sm-6 col-md-4 col-lg-2">
+                <label for="ad-f-status" class="ed-label">Drive Status</label>
+                <select id="ad-f-status" name="status" class="ed-select">
+                  <option value="">All</option>
+                  <option value="Open">Open</option>
+                  <option value="Draft">Draft</option>
+                  <option value="Closed">Closed</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Legacy">Legacy</option>
+                </select>
+              </div>
+              <div class="col-sm-6 col-md-4 col-lg-3">
+                <label for="ad-f-company" class="ed-label">Company (Verified)</label>
+                <select id="ad-f-company" name="company_id" class="ed-select">
+                  <option value="">All Companies</option>
+                </select>
+              </div>
+              <div class="col-12 d-flex flex-wrap justify-content-end gap-2">
+                <button type="button" id="ad-f-reset" class="ed-btn ed-btn-outline ed-btn-sm">Clear Filters</button>
+                <button type="submit" id="ad-f-apply" class="ed-btn ed-btn-navy ed-btn-sm">Apply Filters</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="small text-secondary mb-3" id="ad-count-meta">Loading placement drives...</div>
+          <div id="ad-list-container"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/pages/admin/drives.js"></script>
+</body>
+</html>
