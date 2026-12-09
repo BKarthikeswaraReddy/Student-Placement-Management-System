@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content, Inquiries &amp; Settings — Placely | Student Placement Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/editorial.css">
+</head>
+<body>
+  <div class="ed-portal">
+    <aside class="ed-sidebar" id="ed-portal-sidebar" aria-label="Admin Portal Sidebar"></aside>
+
+    <div class="ed-portal-body">
+      <header class="ed-portal-topbar" id="ed-portal-topbar"></header>
+
+      <main class="ed-portal-main">
+        <div class="container-fluid px-0">
+          <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+              <span class="ed-eyebrow">Communications &amp; Configuration</span>
+              <h2 class="h3 ed-serif mb-1">Content, Inquiries &amp; Institution Settings</h2>
+              <p class="small text-secondary mb-0">
+                Manage draft-first announcements and preparation resources, triage public contact inquiries, and configure institution settings with privacy-floor protection.
+              </p>
+            </div>
+            <a href="/admin/dashboard.html" class="ed-btn ed-btn-outline ed-btn-sm">&larr; Dashboard</a>
+          </div>
+
+          <!-- Accessible 4-Tab Switcher -->
+          <div class="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Content and Settings Sections">
+            <button type="button" id="ac-tab-announcements" class="ed-btn ed-btn-navy ed-btn-sm" role="tab" aria-selected="true" aria-controls="ac-panel-announcements">Announcements</button>
+            <button type="button" id="ac-tab-resources" class="ed-btn ed-btn-outline ed-btn-sm" role="tab" aria-selected="false" aria-controls="ac-panel-resources">Preparation Resources</button>
+            <button type="button" id="ac-tab-inquiries" class="ed-btn ed-btn-outline ed-btn-sm" role="tab" aria-selected="false" aria-controls="ac-panel-inquiries">Contact Inquiries</button>
+            <button type="button" id="ac-tab-settings" class="ed-btn ed-btn-outline ed-btn-sm" role="tab" aria-selected="false" aria-controls="ac-panel-settings">Institution Settings</button>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- PANEL 1: ANNOUNCEMENTS (DRAFT-FIRST)                         -->
+          <!-- ============================================================ -->
+          <section id="ac-panel-announcements" role="tabpanel" aria-labelledby="ac-tab-announcements">
+            <div id="ac-ann-alert"></div>
+            <div id="ac-ann-retry-wrap" class="mb-3 ed-hidden">
+              <button type="button" id="ac-ann-retry-btn" class="ed-btn ed-btn-navy ed-btn-sm">Retry Loading Announcements</button>
+            </div>
+
+            <section class="ed-data-card mb-4" aria-labelledby="ac-ann-form-title">
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                  <span class="ed-eyebrow">Draft-First Notice</span>
+                  <h3 class="h5 ed-serif mb-1 mt-1" id="ac-ann-form-title">Create Announcement Draft</h3>
+                  <p class="small text-secondary mb-0">
+                    New announcements are always saved as unpublished drafts. Use the explicit <strong>Publish</strong> button below to make Public/All notices visible on the public website.
+                  </p>
+                </div>
+                <button type="button" id="ac-ann-cancel-edit" class="ed-btn ed-btn-outline ed-btn-sm ed-hidden">Cancel Edit</button>
+              </div>
+              <div id="ac-ann-form-alert"></div>
+              <form id="ac-ann-form" novalidate>
+                <input type="hidden" id="ac-ann-id" name="announcement_id">
+                <div class="row g-3">
+                  <div class="col-md-7">
+                    <label for="ac-ann-title" class="ed-label">Title (3–180 chars) <span class="ed-required">*</span></label>
+                    <input type="text" id="ac-ann-title" name="title" class="ed-input" minlength="3" maxlength="180" required placeholder="e.g., Campus Placement Schedule — Fall 2026">
+                  </div>
+                  <div class="col-md-3">
+                    <label for="ac-ann-audience" class="ed-label">Audience</label>
+                    <select id="ac-ann-audience" name="audience" class="ed-select">
+                      <option value="Public">Public</option>
+                      <option value="All">All</option>
+                      <option value="Student">Student</option>
+                      <option value="Recruiter">Recruiter</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                      <input type="checkbox" id="ac-ann-pinned" name="is_pinned" class="form-check-input">
+                      <label for="ac-ann-pinned" class="form-check-label small fw-semibold text-dark">Pin to top</label>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <label for="ac-ann-content" class="ed-label">Content (5–10,000 chars) <span class="ed-required">*</span></label>
+                    <textarea id="ac-ann-content" name="content" class="ed-textarea" rows="3" minlength="5" maxlength="10000" required placeholder="Write official placement notice details..."></textarea>
+                  </div>
+                  <div class="col-12 d-flex justify-content-end gap-2">
+                    <button type="button" id="ac-ann-reset" class="ed-btn ed-btn-outline ed-btn-sm">Reset</button>
+                    <button type="submit" id="ac-ann-submit" class="ed-btn ed-btn-navy ed-btn-sm">Save Draft</button>
+                  </div>
+                </div>
+              </form>
+            </section>
+
+            <form id="ac-ann-filter-form" class="ed-filter-bar mb-4" novalidate>
+              <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                  <label for="ac-ann-f-q" class="ed-label">Search</label>
+                  <input type="search" id="ac-ann-f-q" name="q" class="ed-input" maxlength="100" placeholder="Title or content...">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label for="ac-ann-f-aud" class="ed-label">Audience</label>
+                  <select id="ac-ann-f-aud" name="audience" class="ed-select">
+                    <option value="">All Audiences</option>
+                    <option value="Public">Public</option>
+                    <option value="All">All</option>
+                    <option value="Student">Student</option>
+                    <option value="Recruiter">Recruiter</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 col-md-2">
+                  <label for="ac-ann-f-pub" class="ed-label">State</label>
+                  <select id="ac-ann-f-pub" name="is_published" class="ed-select">
+                    <option value="">All</option>
+                    <option value="true">Published</option>
+                    <option value="false">Draft</option>
+                  </select>
+                </div>
+                <div class="col-md-3 d-flex justify-content-md-end gap-2">
+                  <button type="button" id="ac-ann-f-reset" class="ed-btn ed-btn-outline ed-btn-sm">Clear</button>
+                  <button type="submit" id="ac-ann-f-apply" class="ed-btn ed-btn-navy ed-btn-sm">Filter</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="small text-secondary mb-3" id="ac-ann-meta">Loading announcements...</div>
+            <div id="ac-ann-list"></div>
+            <div id="ac-ann-pagination" class="mt-3"></div>
+          </section>
+
+          <!-- ============================================================ -->
+          <!-- PANEL 2: PREPARATION RESOURCES (DRAFT-FIRST, URL/TEXT ONLY)  -->
+          <!-- ============================================================ -->
+          <section id="ac-panel-resources" class="ed-hidden" role="tabpanel" aria-labelledby="ac-tab-resources">
+            <div id="ac-res-alert"></div>
+            <div id="ac-res-retry-wrap" class="mb-3 ed-hidden">
+              <button type="button" id="ac-res-retry-btn" class="ed-btn ed-btn-navy ed-btn-sm">Retry Loading Resources</button>
+            </div>
+
+            <section class="ed-data-card mb-4" aria-labelledby="ac-res-form-title">
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                  <span class="ed-eyebrow">Draft-First Resource</span>
+                  <h3 class="h5 ed-serif mb-1 mt-1" id="ac-res-form-title">Create Preparation Resource Draft</h3>
+                  <p class="small text-secondary mb-0">
+                    Add curated study guides or external URLs (http:// or https://). Resources are saved as drafts until explicitly published.
+                  </p>
+                </div>
+                <button type="button" id="ac-res-cancel-edit" class="ed-btn ed-btn-outline ed-btn-sm ed-hidden">Cancel Edit</button>
+              </div>
+              <div id="ac-res-form-alert"></div>
+              <form id="ac-res-form" novalidate>
+                <input type="hidden" id="ac-res-id" name="resource_id">
+                <div class="row g-3">
+                  <div class="col-md-5">
+                    <label for="ac-res-title" class="ed-label">Title (3–180 chars) <span class="ed-required">*</span></label>
+                    <input type="text" id="ac-res-title" name="title" class="ed-input" minlength="3" maxlength="180" required placeholder="e.g., System Design Interview Handbook">
+                  </div>
+                  <div class="col-md-3">
+                    <label for="ac-res-category" class="ed-label">Category (2–60 chars) <span class="ed-required">*</span></label>
+                    <input type="text" id="ac-res-category" name="category" class="ed-input" minlength="2" maxlength="60" required placeholder="e.g., Technical">
+                  </div>
+                  <div class="col-md-4">
+                    <label for="ac-res-url" class="ed-label">Resource URL (http:// or https://)</label>
+                    <input type="url" id="ac-res-url" name="resource_url" class="ed-input" maxlength="500" placeholder="https://example.org/guide">
+                  </div>
+                  <div class="col-12">
+                    <label for="ac-res-desc" class="ed-label">Description (max 5,000 chars)</label>
+                    <textarea id="ac-res-desc" name="description" class="ed-textarea" rows="3" maxlength="5000" placeholder="Overview of topics covered..."></textarea>
+                  </div>
+                  <div class="col-12 d-flex justify-content-end gap-2">
+                    <button type="button" id="ac-res-reset" class="ed-btn ed-btn-outline ed-btn-sm">Reset</button>
+                    <button type="submit" id="ac-res-submit" class="ed-btn ed-btn-navy ed-btn-sm">Save Draft</button>
+                  </div>
+                </div>
+              </form>
+            </section>
+
+            <form id="ac-res-filter-form" class="ed-filter-bar mb-4" novalidate>
+              <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                  <label for="ac-res-f-q" class="ed-label">Search</label>
+                  <input type="search" id="ac-res-f-q" name="q" class="ed-input" maxlength="100" placeholder="Title, category, description...">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label for="ac-res-f-cat" class="ed-label">Category</label>
+                  <input type="text" id="ac-res-f-cat" name="category" class="ed-input" maxlength="60" placeholder="Exact category">
+                </div>
+                <div class="col-sm-6 col-md-2">
+                  <label for="ac-res-f-pub" class="ed-label">State</label>
+                  <select id="ac-res-f-pub" name="is_published" class="ed-select">
+                    <option value="">All</option>
+                    <option value="true">Published</option>
+                    <option value="false">Draft</option>
+                  </select>
+                </div>
+                <div class="col-md-3 d-flex justify-content-md-end gap-2">
+                  <button type="button" id="ac-res-f-reset" class="ed-btn ed-btn-outline ed-btn-sm">Clear</button>
+                  <button type="submit" id="ac-res-f-apply" class="ed-btn ed-btn-navy ed-btn-sm">Filter</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="small text-secondary mb-3" id="ac-res-meta">Loading preparation resources...</div>
+            <div id="ac-res-list"></div>
+            <div id="ac-res-pagination" class="mt-3"></div>
+          </section>
+
+          <!-- ============================================================ -->
+          <!-- PANEL 3: CONTACT INQUIRIES TRIAGE                            -->
+          <!-- ============================================================ -->
+          <section id="ac-panel-inquiries" class="ed-hidden" role="tabpanel" aria-labelledby="ac-tab-inquiries">
+            <div id="ac-inq-alert"></div>
+            <div id="ac-inq-retry-wrap" class="mb-3 ed-hidden">
+              <button type="button" id="ac-inq-retry-btn" class="ed-btn ed-btn-navy ed-btn-sm">Retry Loading Inquiries</button>
+            </div>
+
+            <form id="ac-inq-filter-form" class="ed-filter-bar mb-4" novalidate>
+              <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                  <label for="ac-inq-f-q" class="ed-label">Search Inquiries</label>
+                  <input type="search" id="ac-inq-f-q" name="q" class="ed-input" maxlength="100" placeholder="Name, email, organization, subject...">
+                </div>
+                <div class="col-md-3">
+                  <label for="ac-inq-f-status" class="ed-label">Inquiry Status</label>
+                  <select id="ac-inq-f-status" name="status" class="ed-select">
+                    <option value="">All Statuses</option>
+                    <option value="New">New</option>
+                    <option value="Reviewed">Reviewed</option>
+                    <option value="Resolved">Resolved</option>
+                  </select>
+                </div>
+                <div class="col-md-4 d-flex justify-content-md-end gap-2">
+                  <button type="button" id="ac-inq-f-reset" class="ed-btn ed-btn-outline ed-btn-sm">Clear</button>
+                  <button type="submit" id="ac-inq-f-apply" class="ed-btn ed-btn-navy ed-btn-sm">Filter</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="small text-secondary mb-3" id="ac-inq-meta">Loading contact inquiries...</div>
+            <div id="ac-inq-list"></div>
+            <div id="ac-inq-pagination" class="mt-3"></div>
+          </section>
+
+          <!-- ============================================================ -->
+          <!-- PANEL 4: INSTITUTION SETTINGS (6 ALLOWLISTED KEYS, FLOOR>=5) -->
+          <!-- ============================================================ -->
+          <section id="ac-panel-settings" class="ed-hidden" role="tabpanel" aria-labelledby="ac-tab-settings">
+            <div id="ac-set-alert"></div>
+            <div id="ac-set-retry-wrap" class="mb-3 ed-hidden">
+              <button type="button" id="ac-set-retry-btn" class="ed-btn ed-btn-navy ed-btn-sm">Retry Loading Settings</button>
+            </div>
+
+            <section class="ed-data-card" aria-labelledby="ac-set-title">
+              <span class="ed-eyebrow">Institutional Configuration</span>
+              <h3 class="h4 ed-serif mb-1 mt-1" id="ac-set-title">Institution Settings</h3>
+              <p class="small text-secondary mb-3">
+                Updates immediately reflect on public pages and public aggregate insights. To protect student privacy, <strong>Public Analytics Min Cohort Size</strong> can never be set below <strong>5</strong>.
+              </p>
+
+              <div id="ac-set-loading"></div>
+
+              <form id="ac-set-form" class="ed-hidden" novalidate>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="ac-s-name" class="ed-label">Institution Name (2–150 chars)</label>
+                    <input type="text" id="ac-s-name" name="institution_name" class="ed-input" maxlength="150" placeholder="e.g., National Institute of Technology">
+                  </div>
+                  <div class="col-md-3">
+                    <label for="ac-s-short" class="ed-label">Short Name (2–30 chars)</label>
+                    <input type="text" id="ac-s-short" name="institution_short_name" class="ed-input" maxlength="30" placeholder="e.g., NIT">
+                  </div>
+                  <div class="col-md-3">
+                    <label for="ac-s-year" class="ed-label">Academic Year (4–20 chars)</label>
+                    <input type="text" id="ac-s-year" name="academic_year" class="ed-input ed-tabular" maxlength="20" placeholder="e.g., 2026-2027">
+                  </div>
+                  <div class="col-md-6">
+                    <label for="ac-s-tagline" class="ed-label">Institution Tagline (max 180 chars)</label>
+                    <input type="text" id="ac-s-tagline" name="institution_tagline" class="ed-input" maxlength="180" placeholder="Your Campus. Your Career.">
+                  </div>
+                  <div class="col-md-3">
+                    <label for="ac-s-email" class="ed-label">Support Email</label>
+                    <input type="email" id="ac-s-email" name="support_email" class="ed-input" maxlength="100" placeholder="placements@campus.edu">
+                  </div>
+                  <div class="col-md-3">
+                    <label for="ac-s-cohort" class="ed-label">Public Analytics Min Cohort Size <span class="ed-required">*</span></label>
+                    <input type="number" id="ac-s-cohort" name="public_analytics_min_cohort_size" class="ed-input ed-tabular" min="5" max="1000" required value="5">
+                    <div class="ed-help">Privacy floor: minimum 5 (max 1000).</div>
+                  </div>
+                  <div class="col-12 d-flex justify-content-end pt-2">
+                    <button type="submit" id="ac-set-submit" class="ed-btn ed-btn-navy ed-btn-sm">Save Institution Settings</button>
+                  </div>
+                </div>
+              </form>
+            </section>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/pages/admin/content.js"></script>
+</body>
+</html>
