@@ -1,17 +1,16 @@
 /**
  * Shared Admin Portal sidebar navigation items.
- * Unimplemented Stage 5C–5E routes use non-navigating `#unavailable-*` anchors
- * until their respective stages are built and activated in Stage 5F.
+ * All eight Admin Portal modules are active and integrated.
  */
 export const ADMIN_NAV_ITEMS = Object.freeze([
   { key: 'dashboard', label: 'Dashboard', href: '/admin/dashboard.html', available: true },
   { key: 'verifications', label: 'Verifications', href: '/admin/verifications.html', available: true },
-  { key: 'drives', label: 'Drives & Approvals (Soon)', href: '#unavailable-drives', available: false },
-  { key: 'students', label: 'Students & Depts (Soon)', href: '#unavailable-students', available: false },
-  { key: 'monitoring', label: 'Monitoring (Soon)', href: '#unavailable-monitoring', available: false },
-  { key: 'content', label: 'Content & Settings (Soon)', href: '#unavailable-content', available: false },
-  { key: 'analytics', label: 'Analytics & Reports (Soon)', href: '#unavailable-analytics', available: false },
-  { key: 'audit-logs', label: 'Audit Logs (Soon)', href: '#unavailable-audit-logs', available: false },
+  { key: 'drives', label: 'Drives & Approvals', href: '/admin/drives.html', available: true },
+  { key: 'students', label: 'Students & Depts', href: '/admin/students.html', available: true },
+  { key: 'monitoring', label: 'Monitoring', href: '/admin/monitoring.html', available: true },
+  { key: 'content', label: 'Content & Settings', href: '/admin/content.html', available: true },
+  { key: 'analytics', label: 'Analytics & Reports', href: '/admin/analytics.html', available: true },
+  { key: 'audit-logs', label: 'Audit Logs', href: '/admin/audit-logs.html', available: true },
 ]);
 
 /**
