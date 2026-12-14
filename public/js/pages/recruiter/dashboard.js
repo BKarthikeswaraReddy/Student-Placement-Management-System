@@ -93,7 +93,8 @@ function renderRecruiterAccount(recruiter) {
         <div class="ed-alert ed-alert-success mb-0">
           <strong>Fully Verified:</strong> Both your recruiter account and
           <strong>${escapeHtml(recruiter.companyName || 'your organization')}</strong> are verified
-          by the Placement Office. You are authorized for verified recruiter operations as modules become available.
+          by the Placement Office. You are authorized across all Recruiter ATS modules (drives,
+          applicants, candidate discovery, interviews, and offers).
         </div>
       `;
     } else {
@@ -124,13 +125,22 @@ function renderStats(stats) {
   }
 
   const items = buildDashboardKpiItems(stats);
+  const accents = [
+    'ed-kpi-indigo',
+    'ed-kpi-emerald',
+    'ed-kpi-amber',
+    'ed-kpi-slate',
+    'ed-kpi-indigo',
+    'ed-kpi-amber',
+    'ed-kpi-emerald',
+  ];
   container.innerHTML = `
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
       ${items
         .map(
-          (kpi) => `
+          (kpi, idx) => `
             <div class="col">
-              <div class="ed-kpi-card">
+              <div class="ed-kpi-card ${accents[idx % accents.length]}">
                 <div class="ed-kpi-label">${escapeHtml(kpi.label)}</div>
                 <div class="ed-kpi-value ed-tabular">${escapeHtml(kpi.value)}</div>
                 <div class="small text-muted mt-1">${escapeHtml(kpi.sub)}</div>

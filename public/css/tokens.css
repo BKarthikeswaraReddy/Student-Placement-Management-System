@@ -1,72 +1,114 @@
 /* ============================================================================
-   Placely — Academic Editorial Design Tokens
+   Placely — Modern SaaS Recruitment Design Tokens
    Your Campus. Your Career. | Student Placement Management System
    ============================================================================ */
 
 :root {
-  /* Core Institutional Palette */
-  --navy-950: #0f1e36;
-  --navy-900: #162a4a;
-  --navy-800: #213a61;
-  --navy-700: #2f4e7e;
+  /* Core Brand Accent — Electric Cobalt Indigo */
+  --brand-950: #1e1b4b;
+  --brand-800: #3730a3;
+  --brand-700: #4338ca;
+  --brand-600: #4f46e5;
+  --brand-500: #6366f1;
+  --brand-100: #e0e7ff;
+  --brand-50: #eef2ff;
 
-  --canvas-warm: #faf8f5;
+  /* Deep Obsidian Slate (Dark Rail, Hero Accents & High-Contrast Surfaces) */
+  --obsidian-950: #0b1120;
+  --obsidian-900: #0f172a;
+  --obsidian-800: #131c31;
+  --obsidian-700: #1e293b;
+  --obsidian-600: #334155;
+
+  /* Legacy Variable Aliases (Preserves 100% compatibility across all portals) */
+  --navy-950: var(--obsidian-900);
+  --navy-900: var(--obsidian-800);
+  --navy-800: var(--obsidian-700);
+  --navy-700: var(--obsidian-600);
+
+  /* Light-First SaaS Surfaces (Stripe / Ashby Inspired) */
+  --canvas-warm: #f6f8fb;
   --surface-card: #ffffff;
-  --surface-subtle: #f2efe9;
-  --surface-tint: #f6f3ed;
+  --surface-subtle: #eef2f7;
+  --surface-tint: #f8fafc;
+  --surface-hover: #f1f5f9;
 
-  /* Restrained Teal Accent */
-  --teal-800: #115e59;
-  --teal-700: #0f766e;
-  --teal-600: #0d9488;
-  --teal-100: #d5f0ec;
-  --teal-50: #e8f6f4;
+  /* Accent Aliases Mapped to Electric Indigo */
+  --teal-800: var(--brand-700);
+  --teal-700: var(--brand-600);
+  --teal-600: var(--brand-500);
+  --teal-100: var(--brand-100);
+  --teal-50: var(--brand-50);
 
-  /* Typography Ink & Borders */
-  --ink-primary: #182230;
-  --ink-secondary: #4e5d71;
-  --ink-muted: #6c7a8c;
-  --ink-on-dark: #f7f4ee;
-  --ink-on-dark-muted: rgba(247, 244, 238, 0.72);
+  /* Emerald Signal Accent (Verified / Placed / Accepted) */
+  --emerald-700: #047857;
+  --emerald-600: #059669;
+  --emerald-100: #d1fae5;
+  --emerald-50: #ecfdf5;
 
-  --border-hairline: #e4ded4;
-  --border-strong: #cfc7ba;
-  --border-dark: rgba(255, 255, 255, 0.14);
+  /* Typography Ink & Hairline Borders */
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --ink-on-dark: #f8fafc;
+  --ink-on-dark-muted: rgba(248, 250, 252, 0.68);
 
-  /* Semantic Status Tokens (Restrained, High-Contrast) */
-  --status-success-fg: #146c43;
-  --status-success-bg: #e8f5ee;
-  --status-success-border: #b9e2cb;
+  --border-hairline: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-dark: rgba(255, 255, 255, 0.09);
 
-  --status-warning-fg: #925f00;
-  --status-warning-bg: #fef6e0;
-  --status-warning-border: #f4d992;
+  /* Semantic Status Tokens (High-Contrast Accessible) */
+  --status-success-fg: #047857;
+  --status-success-bg: #ecfdf5;
+  --status-success-border: #a7f3d0;
 
-  --status-danger-fg: #b42318;
-  --status-danger-bg: #fdecec;
-  --status-danger-border: #f5c2bf;
+  --status-warning-fg: #b45309;
+  --status-warning-bg: #fffbeb;
+  --status-warning-border: #fde68a;
+
+  --status-danger-fg: #dc2626;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #fecaca;
 
   --status-legacy-fg: #475569;
-  --status-legacy-bg: #eef2f6;
-  --status-legacy-border: #d5dde7;
+  --status-legacy-bg: #f1f5f9;
+  --status-legacy-border: #cbd5e1;
 
-  /* Typography Families */
-  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Typography Families (Geometric SaaS Sans + Mono) */
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Radii & Elevation */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
 
-  --shadow-xs: 0 1px 2px rgba(15, 30, 54, 0.04);
-  --shadow-sm: 0 4px 14px rgba(15, 30, 54, 0.05);
-  --shadow-md: 0 12px 32px rgba(15, 30, 54, 0.08);
+  /* Modern SaaS Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* Layered Subtle Elevation */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 10px rgba(15, 23, 42, 0.06), 0 14px 32px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 24px rgba(15, 23, 42, 0.08), 0 24px 48px rgba(15, 23, 42, 0.12);
+  --shadow-focus: 0 0 0 3px rgba(79, 70, 229, 0.18);
 
   /* Layout & Motion */
-  --topbar-height: 72px;
+  --topbar-height: 64px;
   --sidebar-width: 256px;
-  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --transition-fast: 180ms var(--ease-editorial);
-  --transition-base: 260ms var(--ease-editorial);
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 150ms var(--ease-editorial);
+  --transition-base: 240ms var(--ease-editorial);
 }

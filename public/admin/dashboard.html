@@ -6,7 +6,7 @@
   <title>Admin Dashboard — Placely | Student Placement Management System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/editorial.css">
@@ -20,18 +20,19 @@
 
       <main class="ed-portal-main">
         <div class="container-fluid px-0">
-          <!-- Executive Header -->
-          <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+          <!-- Executive Workspace Banner -->
+          <div class="ed-workspace-banner">
             <div>
               <span class="ed-eyebrow">Placement Office Governance</span>
-              <h2 class="h3 ed-serif mb-1" id="adm-welcome-heading">Executive Dashboard</h2>
+              <h2 class="h3 mb-1 mt-2" id="adm-welcome-heading">Executive Dashboard</h2>
               <p class="small text-secondary mb-0" id="adm-welcome-subtitle">
                 Live institution-wide placement metrics, verification queues, and governance alerts.
               </p>
             </div>
             <div class="d-flex flex-wrap gap-2">
+              <a href="/admin/verifications.html" class="ed-btn ed-btn-teal ed-btn-sm">Open Verification Queues</a>
+              <a href="/admin/analytics.html" class="ed-btn ed-btn-outline ed-btn-sm">Analytics &amp; Reports</a>
               <button type="button" id="adm-refresh-btn" class="ed-btn ed-btn-outline ed-btn-sm">Refresh Metrics</button>
-              <a href="/admin/verifications.html" class="ed-btn ed-btn-navy ed-btn-sm">Open Verification Queues</a>
             </div>
           </div>
 

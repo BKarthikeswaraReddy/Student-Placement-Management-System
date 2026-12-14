@@ -202,6 +202,21 @@ async function loadJobs() {
 
 document.addEventListener('DOMContentLoaded', () => {
   hydrateMastheadSession();
+
+  // Hydrate filters when arriving from homepage hero search (/jobs.html?q=...&recruitment_type=...)
+  if (filterForm) {
+    const initial = new URLSearchParams(window.location.search);
+    for (const field of ['q', 'recruitment_type', 'job_type', 'work_mode', 'location', 'min_package']) {
+      const val = initial.get(field);
+      if (val && filterForm.elements[field]) {
+        filterForm.elements[field].value = val;
+      }
+    }
+    if (initial.get('upcoming_drives') === '1' && filterForm.elements.upcoming_drives) {
+      filterForm.elements.upcoming_drives.checked = true;
+    }
+  }
+
   loadJobs();
 
   if (filterForm) {

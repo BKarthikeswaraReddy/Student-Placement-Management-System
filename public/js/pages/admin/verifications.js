@@ -317,17 +317,27 @@ function renderRecruitersTable(rows, pagination) {
   });
 }
 
+let loadingCompanies = false;
+let loadingRecruiters = false;
+
 async function loadCompanies() {
+  if (loadingCompanies) return;
   const listEl = document.getElementById('av-comp-list');
   const alertEl = document.getElementById('av-comp-alert');
+  const retryWrap = document.getElementById('av-comp-retry-wrap');
+  const retryBtn = document.getElementById('av-comp-retry-btn');
   const metaEl = document.getElementById('av-comp-meta');
+  const pagEl = document.getElementById('av-comp-pagination');
   const applyBtn = document.getElementById('av-comp-apply');
   const q = document.getElementById('av-comp-q')?.value || '';
   const verificationStatus = document.getElementById('av-comp-status')?.value || '';
 
+  loadingCompanies = true;
   renderAlert(alertEl, '');
+  if (retryWrap) retryWrap.classList.add('ed-hidden');
   renderLoadingSkeleton(listEl, 4);
   setButtonLoading(applyBtn, true, 'Filtering...');
+  setButtonLoading(retryBtn, true, 'Retrying...');
 
   try {
     const query = buildCompaniesQuery({
@@ -341,24 +351,35 @@ async function loadCompanies() {
     renderCompaniesTable(companiesCache, res?.pagination || null);
   } catch (err) {
     if (listEl) listEl.innerHTML = '';
+    if (pagEl) pagEl.innerHTML = '';
     if (metaEl) metaEl.textContent = 'Unable to load companies.';
     renderAlert(alertEl, err.message || 'Unable to load companies.', 'danger', err.details);
+    if (retryWrap) retryWrap.classList.remove('ed-hidden');
   } finally {
+    loadingCompanies = false;
     setButtonLoading(applyBtn, false);
+    setButtonLoading(retryBtn, false);
   }
 }
 
 async function loadRecruiters() {
+  if (loadingRecruiters) return;
   const listEl = document.getElementById('av-rec-list');
   const alertEl = document.getElementById('av-rec-alert');
+  const retryWrap = document.getElementById('av-rec-retry-wrap');
+  const retryBtn = document.getElementById('av-rec-retry-btn');
   const metaEl = document.getElementById('av-rec-meta');
+  const pagEl = document.getElementById('av-rec-pagination');
   const applyBtn = document.getElementById('av-rec-apply');
   const q = document.getElementById('av-rec-q')?.value || '';
   const verificationStatus = document.getElementById('av-rec-status')?.value || '';
 
+  loadingRecruiters = true;
   renderAlert(alertEl, '');
+  if (retryWrap) retryWrap.classList.add('ed-hidden');
   renderLoadingSkeleton(listEl, 4);
   setButtonLoading(applyBtn, true, 'Filtering...');
+  setButtonLoading(retryBtn, true, 'Retrying...');
 
   try {
     const query = buildRecruitersQuery({
@@ -372,10 +393,14 @@ async function loadRecruiters() {
     renderRecruitersTable(recruitersCache, res?.pagination || null);
   } catch (err) {
     if (listEl) listEl.innerHTML = '';
+    if (pagEl) pagEl.innerHTML = '';
     if (metaEl) metaEl.textContent = 'Unable to load recruiters.';
     renderAlert(alertEl, err.message || 'Unable to load recruiters.', 'danger', err.details);
+    if (retryWrap) retryWrap.classList.remove('ed-hidden');
   } finally {
+    loadingRecruiters = false;
     setButtonLoading(applyBtn, false);
+    setButtonLoading(retryBtn, false);
   }
 }
 
@@ -435,6 +460,9 @@ async function init() {
     companyPage = 1;
     loadCompanies();
   });
+  document.getElementById('av-comp-retry-btn')?.addEventListener('click', () => {
+    loadCompanies();
+  });
 
   const recForm = document.getElementById('av-rec-filter-form');
   if (recForm) {
@@ -447,6 +475,9 @@ async function init() {
   document.getElementById('av-rec-reset')?.addEventListener('click', () => {
     recForm?.reset();
     recruiterPage = 1;
+    loadRecruiters();
+  });
+  document.getElementById('av-rec-retry-btn')?.addEventListener('click', () => {
     loadRecruiters();
   });
 

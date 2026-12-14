@@ -107,20 +107,18 @@ async function loadPublicSummary() {
     ];
 
     container.innerHTML = `
-      <ul class="ed-dept-list mb-0">
+      <div class="row row-cols-2 row-cols-md-3 g-3">
         ${rows
           .map(
             ([label, count]) => `
-              <li class="ed-dept-item">
-                <span class="text-secondary">${escapeHtml(label)}</span>
-                <strong class="text-dark ed-tabular">${escapeHtml(count ?? 0)}</strong>
-              </li>`
+              <div class="col">
+                <div class="ed-stat-tile">
+                  <div class="ed-stat-tile-label">${escapeHtml(label)}</div>
+                  <div class="ed-stat-tile-value ed-tabular">${escapeHtml(count ?? 0)}</div>
+                </div>
+              </div>`
           )
           .join('')}
-      </ul>
-      <div class="d-flex flex-wrap gap-2 pt-3 mt-3 border-top">
-        <a href="/insights.html" class="ed-btn ed-btn-outline ed-btn-sm flex-grow-1">View Insights</a>
-        <a href="/contact.html" class="ed-btn ed-btn-teal ed-btn-sm flex-grow-1">Contact Office</a>
       </div>
     `;
   } catch (err) {
@@ -151,25 +149,34 @@ async function loadPublicJobsPreview() {
     container.innerHTML = `
       <div class="row g-4">
         ${preview
-          .map(
-            (job) => `
+          .map((job) => {
+            const initials = String(job.company_name || 'P').trim().slice(0, 2).toUpperCase();
+            return `
               <div class="col-md-6 col-lg-4">
                 <article class="ed-data-card">
-                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                  <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                      <span class="ed-company-mark" aria-hidden="true">${escapeHtml(initials)}</span>
+                      <div class="min-w-0">
+                        <div class="small fw-semibold text-secondary text-truncate">${escapeHtml(job.company_name || 'Verified Partner')}</div>
+                        <h3 class="h6 mb-0 text-truncate">${escapeHtml(job.job_title || 'Placement Role')}</h3>
+                      </div>
+                    </div>
                     ${statusPillHtml(job.recruitment_type || 'Campus')}
-                    <span class="small text-secondary">${escapeHtml(job.job_type || '')}</span>
                   </div>
-                  <h3 class="h5 ed-serif mb-1">${escapeHtml(job.job_title || 'Placement Role')}</h3>
-                  <p class="small fw-semibold text-secondary mb-2">${escapeHtml(job.company_name || '')}</p>
+                  <div class="d-flex flex-wrap gap-1 mb-3">
+                    ${job.job_type ? `<span class="ed-chip">${escapeHtml(job.job_type)}</span>` : ''}
+                    ${job.work_mode ? `<span class="ed-chip">${escapeHtml(job.work_mode)}</span>` : ''}
+                    ${job.location ? `<span class="ed-chip">${escapeHtml(job.location)}</span>` : ''}
+                  </div>
                   <div class="small text-secondary mb-3 flex-grow-1 d-flex flex-column gap-1">
-                    <div><strong>Compensation:</strong> <span class="ed-tabular">${formatPackage(job)}</span></div>
-                    ${job.location ? `<div><strong>Location:</strong> ${escapeHtml(job.location)} ${job.work_mode ? `(${escapeHtml(job.work_mode)})` : ''}</div>` : ''}
-                    ${job.application_deadline ? `<div><strong>Deadline:</strong> <span class="ed-tabular">${escapeHtml(job.application_deadline)}</span></div>` : ''}
+                    <div><strong class="text-dark">Package:</strong> <span class="ed-tabular fw-semibold text-dark">${formatPackage(job)}</span></div>
+                    ${job.application_deadline ? `<div><strong>Apply by:</strong> <span class="ed-tabular">${escapeHtml(job.application_deadline)}</span></div>` : ''}
                   </div>
-                  <a href="/jobs.html" class="ed-btn ed-btn-outline ed-btn-sm w-100">View Role Details</a>
+                  <a href="/jobs.html" class="ed-btn ed-btn-outline ed-btn-sm w-100">View Role &amp; Eligibility &rarr;</a>
                 </article>
-              </div>`
-          )
+              </div>`;
+          })
           .join('')}
       </div>
     `;
@@ -203,18 +210,25 @@ async function loadVerifiedCompaniesPreview() {
         ${preview
           .map((c) => {
             const safeSite = safeExternalUrl(c.website);
+            const initials = String(c.company_name || 'C').trim().slice(0, 2).toUpperCase();
             return `
               <div class="col-md-6 col-lg-4">
                 <article class="ed-data-card">
-                  <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-                    <h3 class="h5 ed-serif mb-0">${escapeHtml(c.company_name)}</h3>
+                  <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                      <span class="ed-company-mark" aria-hidden="true">${escapeHtml(initials)}</span>
+                      <div class="min-w-0">
+                        <h3 class="h6 mb-0 text-truncate">${escapeHtml(c.company_name)}</h3>
+                        <div class="small text-secondary text-truncate">${[c.industry, c.location].filter(Boolean).map(escapeHtml).join(' · ') || 'Verified Hiring Partner'}</div>
+                      </div>
+                    </div>
                     <span class="ed-pill ed-pill-success"><span class="ed-pill-dot" aria-hidden="true"></span>${escapeHtml(c.open_approved_jobs_count ?? 0)} Open</span>
                   </div>
-                  <p class="small text-secondary mb-2">
-                    ${[c.industry, c.location].filter(Boolean).map(escapeHtml).join(' · ') || 'Verified Hiring Partner'}
-                  </p>
                   ${c.description ? `<p class="small text-secondary mb-3 flex-grow-1">${escapeHtml(c.description.slice(0, 140))}${c.description.length > 140 ? '…' : ''}</p>` : '<div class="flex-grow-1"></div>'}
-                  ${safeSite ? `<a href="${escapeHtml(safeSite)}" target="_blank" rel="noopener noreferrer" class="small fw-semibold text-decoration-none">Visit Website &rarr;</a>` : ''}
+                  <div class="pt-2 border-top d-flex align-items-center justify-content-between">
+                    <span class="small text-muted">Verified Partner</span>
+                    ${safeSite ? `<a href="${escapeHtml(safeSite)}" target="_blank" rel="noopener noreferrer" class="small fw-semibold text-decoration-none">Website &rarr;</a>` : '<a href="/companies.html" class="small fw-semibold text-decoration-none">Directory &rarr;</a>'}
+                  </div>
                 </article>
               </div>`;
           })

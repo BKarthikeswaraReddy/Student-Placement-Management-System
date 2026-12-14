@@ -140,14 +140,17 @@ function renderPendingActions(data) {
   `;
 }
 
+const KPI_GROUP_ACCENTS = ['ed-kpi-indigo', 'ed-kpi-amber', 'ed-kpi-emerald', 'ed-kpi-slate'];
+
 function renderKpiGroups(data) {
   const container = document.getElementById('adm-metrics-body');
   if (!container) return;
 
   const groups = buildAdminKpiGroups(data);
   container.innerHTML = groups
-    .map(
-      (group) => `
+    .map((group, idx) => {
+      const accentClass = KPI_GROUP_ACCENTS[idx % KPI_GROUP_ACCENTS.length];
+      return `
         <div class="mb-4">
           <h4 class="h6 text-uppercase text-muted mb-3">${escapeHtml(group.title)}</h4>
           <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
@@ -155,7 +158,7 @@ function renderKpiGroups(data) {
               .map(
                 (kpi) => `
                   <div class="col">
-                    <div class="ed-kpi-card">
+                    <div class="ed-kpi-card ${accentClass}">
                       <div class="ed-kpi-label">${escapeHtml(kpi.label)}</div>
                       <div class="ed-kpi-value ed-tabular">${escapeHtml(kpi.value)}</div>
                       <div class="small text-muted mt-1">${escapeHtml(kpi.sub)}</div>
@@ -164,8 +167,8 @@ function renderKpiGroups(data) {
               )
               .join('')}
           </div>
-        </div>`
-    )
+        </div>`;
+    })
     .join('');
 }
 
