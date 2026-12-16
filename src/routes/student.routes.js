@@ -5,6 +5,7 @@ const studentController = require('../controllers/student.controller');
 const { requireAuth, requireRole } = require('../middleware/auth.middleware');
 const { requireStudentProfile } = require('../middleware/student.middleware');
 const { handleValidationErrors } = require('../middleware/validate.middleware');
+const { studentResumeUploadRateLimiter } = require('../middleware/rateLimit.middleware');
 const { resumeUpload } = require('../config/upload');
 const {
   updateProfileValidation,
@@ -65,9 +66,14 @@ router.delete(
   studentController.deleteProject
 );
 
-// Resumes (PDF only, Multer + magic-byte check)
+// Resumes (PDF only, per-user rate limit + Multer + magic-byte check)
 router.get('/resumes', studentController.listResumes);
-router.post('/resumes', resumeUpload.single('resume'), studentController.uploadResume);
+router.post(
+  '/resumes',
+  studentResumeUploadRateLimiter,
+  resumeUpload.single('resume'),
+  studentController.uploadResume
+);
 router.patch(
   '/resumes/:resumeId/primary',
   positiveIdParam('resumeId'),

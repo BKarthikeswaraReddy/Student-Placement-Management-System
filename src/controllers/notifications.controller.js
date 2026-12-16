@@ -3,8 +3,36 @@
 const { pool } = require('../config/db');
 const { AppError } = require('../middleware/error.middleware');
 
+const DEFAULT_NOTIFICATIONS_LIMIT = 50;
+const MAX_NOTIFICATIONS_LIMIT = 50;
+
+function parseNotificationsLimit(rawLimit) {
+  if (rawLimit === undefined || rawLimit === null || String(rawLimit).trim() === '') {
+    return { valid: true, limit: DEFAULT_NOTIFICATIONS_LIMIT };
+  }
+  const str = String(rawLimit).trim();
+  if (!/^\d+$/.test(str)) {
+    return { valid: false, limit: null };
+  }
+  const parsed = Number.parseInt(str, 10);
+  if (!Number.isSafeInteger(parsed) || parsed < 1) {
+    return { valid: false, limit: null };
+  }
+  return { valid: true, limit: Math.min(MAX_NOTIFICATIONS_LIMIT, parsed) };
+}
+
 async function listNotifications(req, res, next) {
   try {
+    const { valid, limit } = parseNotificationsLimit(req.query.limit);
+    if (!valid) {
+      return next(
+        new AppError(
+          `limit must be a positive integer between 1 and ${MAX_NOTIFICATIONS_LIMIT}.`,
+          400
+        )
+      );
+    }
+
     const unreadOnly = req.query.unread === '1' || req.query.unread === 'true';
     const whereClause = unreadOnly ? 'WHERE user_id = ? AND is_read = FALSE' : 'WHERE user_id = ?';
 
@@ -13,8 +41,8 @@ async function listNotifications(req, res, next) {
        FROM notifications
        ${whereClause}
        ORDER BY created_at DESC, notification_id DESC
-       LIMIT 50`,
-      [req.user.userId]
+       LIMIT ?`,
+      [req.user.userId, limit]
     );
 
     const [[countRow]] = await pool.query(
@@ -72,6 +100,7 @@ async function markAllNotificationsRead(req, res, next) {
 }
 
 module.exports = {
+  parseNotificationsLimit,
   listNotifications,
   markNotificationRead,
   markAllNotificationsRead,

@@ -10,6 +10,7 @@ const filesRoutes = require('./files.routes');
 const recruiterRoutes = require('./recruiter.routes');
 const adminRoutes = require('./admin.routes');
 const notificationsRoutes = require('./notifications.routes');
+const aiRoutes = require('./ai.routes');
 
 const router = express.Router();
 
@@ -22,5 +23,6 @@ router.use('/files', filesRoutes);
 router.use('/recruiter', recruiterRoutes);
 router.use('/admin', adminRoutes);
 router.use('/notifications', notificationsRoutes);
+router.use('/ai', aiRoutes);
 
 module.exports = router;

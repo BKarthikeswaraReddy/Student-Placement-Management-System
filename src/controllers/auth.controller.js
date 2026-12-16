@@ -323,37 +323,33 @@ async function registerRecruiter(req, res, next) {
     let companyCreated = false;
 
     if (existingCompanyId) {
-      const [companyRows] = await conn.query(
-        'SELECT company_id FROM companies WHERE company_id = ? LIMIT 1',
-        [existingCompanyId]
+      throw new AppError(
+        'Self-registration cannot attach to an existing company by company_id. Register a new company profile or contact the Placement Office for organization team access.',
+        403
       );
-      if (companyRows.length === 0) {
-        throw new AppError('Selected company does not exist.', 400);
-      }
-      companyId = companyRows[0].company_id;
-    } else {
-      // DB default ensures verification_status = 'Pending' (never auto-verified)
-      const [companyResult] = await conn.query(
-        `INSERT INTO companies (
-           company_name,
-           industry,
-           location,
-           website,
-           description,
-           company_size
-         ) VALUES (?, ?, ?, ?, ?, ?)`,
-        [
-          companyName.trim(),
-          industry ? industry.trim() : null,
-          location ? location.trim() : null,
-          website ? website.trim() : null,
-          description ? description.trim() : null,
-          companySize ? companySize.trim() : null,
-        ]
-      );
-      companyId = companyResult.insertId;
-      companyCreated = true;
     }
+
+    // DB default ensures verification_status = 'Pending' (never auto-verified)
+    const [companyResult] = await conn.query(
+      `INSERT INTO companies (
+         company_name,
+         industry,
+         location,
+         website,
+         description,
+         company_size
+       ) VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        companyName.trim(),
+        industry ? industry.trim() : null,
+        location ? location.trim() : null,
+        website ? website.trim() : null,
+        description ? description.trim() : null,
+        companySize ? companySize.trim() : null,
+      ]
+    );
+    companyId = companyResult.insertId;
+    companyCreated = true;
 
     const passwordHash = await hashPassword(password);
     const [userResult] = await conn.query(
@@ -566,6 +562,23 @@ async function changePassword(req, res, next) {
       'UPDATE users SET password_hash = ? WHERE user_id = ?',
       [newHash, userId]
     );
+
+    // SEC-M4: Rotate the active session ID after password change so the prior session ID is invalidated
+    if (req.session && typeof req.session.regenerate === 'function') {
+      await new Promise((resolve, reject) => {
+        req.session.regenerate((err) => (err ? reject(err) : resolve()));
+      });
+      req.session.user = {
+        userId,
+        email: req.user.email,
+        role,
+      };
+      if (typeof req.session.save === 'function') {
+        await new Promise((resolve, reject) => {
+          req.session.save((err) => (err ? reject(err) : resolve()));
+        });
+      }
+    }
 
     await logAuditEvent({
       actorUserId: userId,

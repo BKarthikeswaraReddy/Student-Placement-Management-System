@@ -25,11 +25,22 @@ function evaluateDriveEligibility({
   const reasons = [];
   const checks = {};
 
-  // 1. Drive approval & open status
-  const driveOpen = drive.approval_status === 'Approved' && drive.status === 'Open';
+  // 1. Drive approval, open status, and company verification (backward compatible when omitted)
+  const companyVerified =
+    drive.company_verification_status === undefined
+      ? true
+      : drive.company_verification_status === 'Verified';
+  const driveOpen =
+    drive.approval_status === 'Approved' &&
+    drive.status === 'Open' &&
+    companyVerified;
   checks.drive_open = driveOpen;
   if (!driveOpen) {
-    reasons.push('This placement drive is not currently open for applications.');
+    reasons.push(
+      !companyVerified
+        ? 'This company is not currently verified for student applications.'
+        : 'This placement drive is not currently open for applications.'
+    );
   }
 
   // 2. Application deadline
@@ -176,19 +187,21 @@ async function checkStudentDriveEligibility(studentId, driveId, dbExecutor = poo
 
   const [[drive]] = await dbExecutor.query(
     `SELECT
-       drive_id,
-       company_id,
-       recruiter_id,
-       job_title,
-       eligibility_cgpa,
-       max_backlogs,
-       min_graduation_year,
-       max_graduation_year,
-       DATE_FORMAT(application_deadline, '%Y-%m-%d') AS application_deadline,
-       approval_status,
-       status
-     FROM placement_drives
-     WHERE drive_id = ?
+       pd.drive_id,
+       pd.company_id,
+       pd.recruiter_id,
+       pd.job_title,
+       pd.eligibility_cgpa,
+       pd.max_backlogs,
+       pd.min_graduation_year,
+       pd.max_graduation_year,
+       DATE_FORMAT(pd.application_deadline, '%Y-%m-%d') AS application_deadline,
+       pd.approval_status,
+       pd.status,
+       c.verification_status AS company_verification_status
+     FROM placement_drives pd
+     INNER JOIN companies c ON pd.company_id = c.company_id
+     WHERE pd.drive_id = ?
      LIMIT 1`,
     [driveId]
   );

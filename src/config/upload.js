@@ -4,21 +4,48 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
+const env = require('./env');
 const { AppError } = require('../middleware/error.middleware');
 
-const UPLOADS_ROOT = path.resolve(__dirname, '../../uploads');
-const RESUMES_DIR = path.join(UPLOADS_ROOT, 'resumes');
-const OFFERS_DIR = path.join(UPLOADS_ROOT, 'offers');
 const MAX_RESUME_BYTES = 2 * 1024 * 1024; // 2 MB
 const MAX_OFFER_BYTES = 5 * 1024 * 1024; // 5 MB
 
-fs.mkdirSync(RESUMES_DIR, { recursive: true });
-fs.mkdirSync(OFFERS_DIR, { recursive: true });
+function assertSafeDirectory(dirPath) {
+  fs.mkdirSync(dirPath, { recursive: true });
+  const stat = fs.lstatSync(dirPath);
+  if (stat.isSymbolicLink() || !stat.isDirectory()) {
+    throw new Error(`Upload directory path must be a real non-symlink directory: ${dirPath}`);
+  }
+}
+
+function createUploadPaths(uploadsRoot = env.uploadsDir) {
+  const resolvedRoot = path.resolve(uploadsRoot);
+  const resumesDir = path.join(resolvedRoot, 'resumes');
+  const offersDir = path.join(resolvedRoot, 'offers');
+  return {
+    UPLOADS_ROOT: resolvedRoot,
+    RESUMES_DIR: resumesDir,
+    OFFERS_DIR: offersDir,
+  };
+}
+
+function ensureUploadDirectories(paths) {
+  assertSafeDirectory(paths.UPLOADS_ROOT);
+  assertSafeDirectory(paths.RESUMES_DIR);
+  assertSafeDirectory(paths.OFFERS_DIR);
+}
+
+const { UPLOADS_ROOT, RESUMES_DIR, OFFERS_DIR } = createUploadPaths(env.uploadsDir);
+ensureUploadDirectories({ UPLOADS_ROOT, RESUMES_DIR, OFFERS_DIR });
 
 const resumeStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
-    fs.mkdirSync(RESUMES_DIR, { recursive: true });
-    cb(null, RESUMES_DIR);
+    try {
+      assertSafeDirectory(RESUMES_DIR);
+      cb(null, RESUMES_DIR);
+    } catch (err) {
+      cb(err);
+    }
   },
   filename: (_req, _file, cb) => {
     cb(null, `${crypto.randomUUID()}.pdf`);
@@ -27,8 +54,12 @@ const resumeStorage = multer.diskStorage({
 
 const offerStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
-    fs.mkdirSync(OFFERS_DIR, { recursive: true });
-    cb(null, OFFERS_DIR);
+    try {
+      assertSafeDirectory(OFFERS_DIR);
+      cb(null, OFFERS_DIR);
+    } catch (err) {
+      cb(err);
+    }
   },
   filename: (_req, _file, cb) => {
     cb(null, `${crypto.randomUUID()}.pdf`);
@@ -70,6 +101,8 @@ module.exports = {
   OFFERS_DIR,
   MAX_RESUME_BYTES,
   MAX_OFFER_BYTES,
+  createUploadPaths,
+  ensureUploadDirectories,
   resumeUpload,
   offerUpload,
 };

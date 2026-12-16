@@ -8,6 +8,13 @@ import {
   renderEmptyState,
   renderAlert,
 } from '../../core/ui.js';
+import {
+  clampScorePct,
+  formatReadinessPct,
+  renderDeterministicNoticeHtml,
+  buildJobDetailDeepLink,
+  renderAiErrorStateHtml,
+} from '../../core/aiUi.js';
 import { STUDENT_NAV_ITEMS } from './nav.js';
 
 /**
@@ -118,6 +125,107 @@ export function selectRelevantOpportunities(jobs, limit = 5) {
     featured: [...eligibleUnapplied, ...others].slice(0, limit),
   };
 }
+
+/**
+ * Pure helper: normalizes `GET /api/ai/skill-gap` data for the compact dashboard card.
+ * Preserves `readinessPct === null` honestly (never coerces null to 0%).
+ */
+export function normalizeSkillGapSnapshot(data) {
+  const payload = data && typeof data === 'object' ? data : {};
+  const meta = payload.meta && typeof payload.meta === 'object' ? payload.meta : {};
+  const summary = payload.summary && typeof payload.summary === 'object' ? payload.summary : {};
+  const missingMandatoryRaw = Array.isArray(payload.missing_mandatory)
+    ? payload.missing_mandatory
+    : [];
+  const missingOptionalRaw = Array.isArray(payload.missing_optional)
+    ? payload.missing_optional
+    : [];
+  const studentSkillsRaw = Array.isArray(payload.student_skills)
+    ? payload.student_skills
+    : [];
+
+  const readinessPct = clampScorePct(summary.readiness_pct);
+  const totalRequiredSkills = Math.max(0, Number(summary.total_required_skills || 0));
+  const matchedCount = Math.max(0, Number(summary.matched_count || 0));
+  const missingMandatoryCount = Math.max(
+    0,
+    summary.missing_mandatory_count !== undefined && summary.missing_mandatory_count !== null
+      ? Number(summary.missing_mandatory_count)
+      : missingMandatoryRaw.length
+  );
+  const missingOptionalCount = Math.max(
+    0,
+    summary.missing_optional_count !== undefined && summary.missing_optional_count !== null
+      ? Number(summary.missing_optional_count)
+      : missingOptionalRaw.length
+  );
+  const evaluatedDrivesCount = Math.max(0, Number(meta.evaluated_drives_count || 0));
+
+  const missingMandatoryNames = missingMandatoryRaw
+    .map((item) => String(item?.skill_name || '').trim())
+    .filter(Boolean);
+
+  return {
+    readinessPct,
+    totalRequiredSkills,
+    matchedCount,
+    missingMandatoryCount,
+    missingOptionalCount,
+    evaluatedDrivesCount,
+    studentSkillsCount: studentSkillsRaw.length,
+    topMissingMandatory: missingMandatoryNames.slice(0, 6),
+    remainingMissingMandatoryCount: Math.max(0, missingMandatoryNames.length - 6),
+  };
+}
+
+/**
+ * Pure helper: normalizes and validates `GET /api/ai/recommendations?limit=3` entries.
+ * Drops entries missing required fields (valid drive_id, job_title, company_name, numeric match_score).
+ */
+export function normalizeRecommendedOpportunities(data, maxItems = 3) {
+  const payload = data && typeof data === 'object' ? data : {};
+  const rawList = Array.isArray(payload.recommendations) ? payload.recommendations : [];
+  const limit = Math.max(1, Number(maxItems) || 3);
+
+  const validItems = [];
+  for (const item of rawList) {
+    if (!item || typeof item !== 'object') continue;
+    const detailHref = buildJobDetailDeepLink(item.drive_id);
+    const jobTitle = String(item.job_title || '').trim();
+    const companyName = String(item.company_name || '').trim();
+    const matchScore = clampScorePct(item.match_score);
+
+    if (!detailHref || !jobTitle || !companyName || matchScore === null) {
+      continue;
+    }
+
+    const matchReasons = Array.isArray(item.match_reasons)
+      ? item.match_reasons.map((r) => String(r || '').trim()).filter(Boolean).slice(0, 2)
+      : [];
+    const missingOptionalSkills = Array.isArray(item.missing_optional_skills)
+      ? item.missing_optional_skills.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 4)
+      : [];
+
+    validItems.push({
+      driveId: Number(item.drive_id),
+      detailHref,
+      jobTitle,
+      companyName,
+      matchScore: Math.round(matchScore),
+      matchReasons,
+      missingOptionalSkills,
+      alreadyApplied: Boolean(item.already_applied),
+      recruitmentType: item.recruitment_type ? String(item.recruitment_type).trim() : null,
+    });
+
+    if (validItems.length >= limit) break;
+  }
+
+  return validItems;
+}
+
+let loadingSkillGap = false;
+let loadingRecommendations = false;
 
 function formatDate(dateStr) {
   if (!dateStr) return '—';
@@ -402,6 +510,231 @@ function renderNotificationsSection(notifData) {
   `;
 }
 
+function renderSkillReadinessSnapshot(data) {
+  const pctEl = document.getElementById('ai-skill-readiness-pct');
+  const bodyEl = document.getElementById('ai-skill-readiness-body');
+  if (!bodyEl) return;
+
+  const snap = normalizeSkillGapSnapshot(data);
+  if (pctEl) {
+    pctEl.textContent = formatReadinessPct(snap.readinessPct, 'N/A');
+  }
+
+  const explanationText =
+    snap.evaluatedDrivesCount > 0
+      ? `Calculated deterministically from required skills across ${snap.evaluatedDrivesCount} verified and approved open ${snap.evaluatedDrivesCount === 1 ? 'drive' : 'drives'}. Informational guidance only, not an eligibility decision.`
+      : 'Calculated deterministically from available verified and approved open placement-drive requirements. Informational guidance only.';
+
+  const noticeHtml = renderDeterministicNoticeHtml(explanationText, {
+    label: 'Deterministic Analysis',
+  });
+
+  if (snap.readinessPct === null || snap.totalRequiredSkills === 0) {
+    const emptyMsg =
+      snap.evaluatedDrivesCount === 0
+        ? 'No currently open verified placement drives match your scope right now.'
+        : 'Currently open verified drives do not list required skills yet, so a readiness percentage is not applicable.';
+
+    bodyEl.innerHTML = `
+      ${noticeHtml}
+      <div class="ed-empty-state">
+        <h4 class="h6 ed-serif mb-1">Readiness Percentage Not Available</h4>
+        <p class="small text-secondary mb-3">${escapeHtml(emptyMsg)}</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a href="/student/jobs.html" class="ed-btn ed-btn-outline ed-btn-sm">Explore Placement Drives</a>
+          ${
+            snap.studentSkillsCount === 0
+              ? '<a href="/student/profile.html" class="ed-btn ed-btn-teal ed-btn-sm">Add Profile Skills</a>'
+              : ''
+          }
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const missingChipsHtml =
+    snap.topMissingMandatory.length > 0
+      ? `
+        <div class="mb-3">
+          <div class="small fw-semibold text-dark mb-2">Top Missing Mandatory Skills:</div>
+          <div class="d-flex flex-wrap gap-1">
+            ${snap.topMissingMandatory
+              .map((name) => `<span class="ed-chip ed-chip-mandatory">${escapeHtml(name)}</span>`)
+              .join('')}
+            ${
+              snap.remainingMissingMandatoryCount > 0
+                ? `<span class="ed-chip">+${escapeHtml(snap.remainingMissingMandatoryCount)} more</span>`
+                : ''
+            }
+          </div>
+        </div>`
+      : '<div class="ed-alert ed-alert-success py-2 px-3 small mb-3">No mandatory skills are missing across the evaluated open drives.</div>';
+
+  const emptyProfileSkillsHint =
+    snap.studentSkillsCount === 0
+      ? '<p class="small text-secondary mb-3">You have not added any technical skills to your profile yet. <a href="/student/profile.html" class="fw-semibold">Add skills in Profile &amp; Portfolio</a> to improve accuracy.</p>'
+      : '';
+
+  bodyEl.innerHTML = `
+    ${noticeHtml}
+    <progress class="w-100 mb-3" value="${escapeHtml(snap.readinessPct)}" max="100" aria-label="Skill readiness percentage">${escapeHtml(snap.readinessPct)}%</progress>
+    <div class="row g-2 text-center mb-3">
+      <div class="col-4">
+        <div class="border rounded p-2">
+          <div class="small text-secondary">Matched</div>
+          <div class="fw-bold ed-tabular text-dark">${escapeHtml(snap.matchedCount)}</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="border rounded p-2">
+          <div class="small text-secondary">Mandatory Gap</div>
+          <div class="fw-bold ed-tabular text-dark">${escapeHtml(snap.missingMandatoryCount)}</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="border rounded p-2">
+          <div class="small text-secondary">Optional Gap</div>
+          <div class="fw-bold ed-tabular text-dark">${escapeHtml(snap.missingOptionalCount)}</div>
+        </div>
+      </div>
+    </div>
+    ${emptyProfileSkillsHint}
+    ${missingChipsHtml}
+    <div class="pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span class="small text-muted ed-tabular">${escapeHtml(snap.matchedCount)}/${escapeHtml(snap.totalRequiredSkills)} demanded skills matched</span>
+      <a href="/student/jobs.html" class="ed-btn ed-btn-outline ed-btn-sm">Detailed Analysis &rarr;</a>
+    </div>
+  `;
+}
+
+function renderTopRecommendations(data) {
+  const bodyEl = document.getElementById('ai-recommendations-body');
+  if (!bodyEl) return;
+
+  const items = normalizeRecommendedOpportunities(data, 3);
+  const disclaimerHtml = renderDeterministicNoticeHtml(
+    'Match scores estimate alignment with your skills and projects. They do not confirm eligibility or guarantee selection; always verify official criteria on the drive.',
+    { label: 'Deterministic Match Estimate' }
+  );
+
+  if (items.length === 0) {
+    bodyEl.innerHTML = `
+      ${disclaimerHtml}
+      <div class="ed-empty-state">
+        <h4 class="h6 ed-serif mb-1">No recommended opportunities right now</h4>
+        <p class="small text-secondary mb-3">
+          When open verified drives match your eligible profile, deterministic recommendations will appear here.
+        </p>
+        <a href="/student/jobs.html" class="ed-btn ed-btn-outline ed-btn-sm">Browse Placement Drives</a>
+      </div>
+    `;
+    return;
+  }
+
+  bodyEl.innerHTML = `
+    ${disclaimerHtml}
+    <ul class="ed-dept-list mb-0">
+      ${items
+        .map((rec) => {
+          const reasonsHtml =
+            rec.matchReasons.length > 0
+              ? `<div class="small text-secondary">${rec.matchReasons.map((r) => escapeHtml(r)).join(' · ')}</div>`
+              : '';
+          const missingOptHtml =
+            rec.missingOptionalSkills.length > 0
+              ? `
+                <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                  <span class="small text-muted">Optional skills to build:</span>
+                  ${rec.missingOptionalSkills.map((s) => `<span class="ed-chip">${escapeHtml(s)}</span>`).join('')}
+                </div>`
+              : '';
+          return `
+            <li class="ed-dept-item flex-column align-items-stretch gap-2">
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+                <div class="min-w-0">
+                  <strong class="small text-dark">${escapeHtml(rec.jobTitle)}</strong>
+                  <span class="small text-secondary"> · ${escapeHtml(rec.companyName)}</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-1">
+                  ${rec.recruitmentType ? statusPillHtml(rec.recruitmentType) : ''}
+                  ${rec.alreadyApplied ? statusPillHtml('Applied') : ''}
+                  <span class="ed-pill ed-pill-teal ed-tabular"><span class="ed-pill-dot" aria-hidden="true"></span>${escapeHtml(rec.matchScore)}% match</span>
+                </div>
+              </div>
+              ${reasonsHtml}
+              ${missingOptHtml}
+              <div class="d-flex justify-content-end pt-1">
+                <a href="${escapeHtml(rec.detailHref)}" class="ed-btn ed-btn-outline ed-btn-sm">View in Drives &rarr;</a>
+              </div>
+            </li>`;
+        })
+        .join('')}
+    </ul>
+  `;
+}
+
+async function loadSkillReadinessSnapshot() {
+  if (loadingSkillGap) return;
+  const pctEl = document.getElementById('ai-skill-readiness-pct');
+  const bodyEl = document.getElementById('ai-skill-readiness-body');
+  if (!bodyEl) return;
+
+  loadingSkillGap = true;
+  if (pctEl) pctEl.textContent = '—';
+  renderLoadingSkeleton(bodyEl, 3);
+
+  try {
+    const res = await api.get('/api/ai/skill-gap');
+    renderSkillReadinessSnapshot(res?.data || {});
+  } catch (err) {
+    if (pctEl) pctEl.textContent = '—';
+    bodyEl.innerHTML = renderAiErrorStateHtml(
+      err?.message || 'Unable to load your skill readiness snapshot.',
+      { status: err?.status, retryKey: 'skill-gap', retryLabel: 'Retry Skill Readiness' }
+    );
+  } finally {
+    loadingSkillGap = false;
+  }
+}
+
+async function loadTopRecommendations() {
+  if (loadingRecommendations) return;
+  const bodyEl = document.getElementById('ai-recommendations-body');
+  if (!bodyEl) return;
+
+  loadingRecommendations = true;
+  renderLoadingSkeleton(bodyEl, 3);
+
+  try {
+    const res = await api.get('/api/ai/recommendations?limit=3');
+    renderTopRecommendations(res?.data || {});
+  } catch (err) {
+    bodyEl.innerHTML = renderAiErrorStateHtml(
+      err?.message || 'Unable to load recommended placement opportunities.',
+      { status: err?.status, retryKey: 'recommendations', retryLabel: 'Retry Recommendations' }
+    );
+  } finally {
+    loadingRecommendations = false;
+  }
+}
+
+function bindAiRetryActions() {
+  const row = document.getElementById('student-ai-insights-row');
+  if (!row || row.dataset.retryBound === 'true') return;
+  row.dataset.retryBound = 'true';
+  row.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-ai-retry]');
+    if (!btn) return;
+    const key = btn.getAttribute('data-ai-retry');
+    if (key === 'skill-gap') {
+      loadSkillReadinessSnapshot();
+    } else if (key === 'recommendations') {
+      loadTopRecommendations();
+    }
+  });
+}
+
 async function init() {
   const session = await requirePortalRole('student');
   if (!session) return;
@@ -422,6 +755,13 @@ async function init() {
   renderLoadingSkeleton(document.getElementById('upcoming-interviews-body'), 3);
   renderLoadingSkeleton(document.getElementById('offers-summary-body'), 3);
   renderLoadingSkeleton(document.getElementById('recent-notifs-body'), 3);
+
+  bindAiRetryActions();
+  // Fire independent AI insights without blocking existing core dashboard rendering
+  const aiInsightsPromise = Promise.allSettled([
+    loadSkillReadinessSnapshot(),
+    loadTopRecommendations(),
+  ]);
 
   const [profileRes, appsRes, interviewsRes, offersRes, jobsRes, notifsRes] =
     await Promise.allSettled([
@@ -487,6 +827,8 @@ async function init() {
       'danger'
     );
   }
+
+  await aiInsightsPromise;
 }
 
 if (typeof document !== 'undefined') {

@@ -1,22 +1,44 @@
 'use strict';
 
-const { pool, verifyDatabaseConnection } = require('../config/db');
+const { pool, checkDatabaseReadiness } = require('../config/db');
 
-async function getHealth(req, res, next) {
+async function getHealth(_req, res) {
   try {
-    const dbStatus = await verifyDatabaseConnection();
+    const ready = await checkDatabaseReadiness();
+    if (!ready) {
+      return res.status(503).json({
+        success: false,
+        error: {
+          message: 'Service temporarily unavailable.',
+        },
+        data: {
+          status: 'degraded',
+          database: 'unavailable',
+          timestamp: new Date().toISOString(),
+        },
+      });
+    }
+
     return res.status(200).json({
       success: true,
       data: {
         status: 'ok',
-        database: dbStatus.database,
-        connected: dbStatus.connected,
-        appliedMigrationsCount: dbStatus.appliedMigrationsCount,
+        database: 'ready',
         timestamp: new Date().toISOString(),
       },
     });
-  } catch (err) {
-    return next(err);
+  } catch {
+    return res.status(503).json({
+      success: false,
+      error: {
+        message: 'Service temporarily unavailable.',
+      },
+      data: {
+        status: 'degraded',
+        database: 'unavailable',
+        timestamp: new Date().toISOString(),
+      },
+    });
   }
 }
 

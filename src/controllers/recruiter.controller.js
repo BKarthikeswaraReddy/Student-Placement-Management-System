@@ -13,6 +13,20 @@ const AUTO_ADVANCE_TO_INTERVIEW_STATUSES = new Set(['Applied', 'Under Review', '
 async function getDashboard(req, res, next) {
   try {
     const companyId = req.recruiter.companyId;
+    const isFullyVerified =
+      req.recruiter.verificationStatus === 'Verified' &&
+      req.recruiter.companyVerificationStatus === 'Verified';
+
+    if (!isFullyVerified) {
+      return res.status(200).json({
+        success: true,
+        data: {
+          recruiter: req.recruiter,
+          stats: null,
+          stats_restricted: true,
+        },
+      });
+    }
 
     const [[stats]] = await pool.query(
       `SELECT
@@ -97,17 +111,30 @@ async function updateCompanyProfile(req, res, next) {
     return next(new AppError('No editable profile or company fields were provided.', 400));
   }
 
-  // Legacy company protection: recruiters may NEVER edit any company with verification_status = 'Legacy'
-  if (
-    companyUpdates.length > 0 &&
-    req.recruiter.companyVerificationStatus === 'Legacy'
-  ) {
-    return next(
-      new AppError(
-        'Legacy company records cannot be modified by recruiters. All existing legacy company fields are preserved.',
-        403
-      )
-    );
+  // Company profile authorization:
+  // - Legacy companies can NEVER be edited by recruiters.
+  // - Only Verified recruiters belonging to a Verified company may edit company fields.
+  // - Pending/Rejected recruiters may still update their own recruiter contact fields.
+  if (companyUpdates.length > 0) {
+    if (req.recruiter.companyVerificationStatus === 'Legacy') {
+      return next(
+        new AppError(
+          'Legacy company records cannot be modified by recruiters. All existing legacy company fields are preserved.',
+          403
+        )
+      );
+    }
+    if (
+      req.recruiter.verificationStatus !== 'Verified' ||
+      req.recruiter.companyVerificationStatus !== 'Verified'
+    ) {
+      return next(
+        new AppError(
+          'Only verified recruiters associated with a verified company may modify company profile fields. You may still update your own recruiter contact details.',
+          403
+        )
+      );
+    }
   }
 
   const conn = await pool.getConnection();
@@ -125,14 +152,27 @@ async function updateCompanyProfile(req, res, next) {
     }
 
     if (companyUpdates.length > 0) {
-      // Double-check company verification_status under lock inside transaction
-      const [[companyRow]] = await conn.query(
-        'SELECT verification_status FROM companies WHERE company_id = ? LIMIT 1 FOR UPDATE',
-        [req.recruiter.companyId]
+      // Re-verify BOTH recruiter and company verification_status under lock inside transaction
+      const [[authRow]] = await conn.query(
+        `SELECT
+           r.verification_status AS recruiter_status,
+           c.verification_status AS company_status
+         FROM recruiters r
+         INNER JOIN companies c ON r.company_id = c.company_id
+         WHERE r.recruiter_id = ? AND r.user_id = ? AND c.company_id = ?
+         LIMIT 1
+         FOR UPDATE`,
+        [req.recruiter.recruiterId, req.user.userId, req.recruiter.companyId]
       );
-      if (!companyRow || companyRow.verification_status === 'Legacy') {
+      if (!authRow || authRow.company_status === 'Legacy') {
         throw new AppError(
           'Legacy company records cannot be modified by recruiters. All existing legacy company fields are preserved.',
+          403
+        );
+      }
+      if (authRow.recruiter_status !== 'Verified' || authRow.company_status !== 'Verified') {
+        throw new AppError(
+          'Only verified recruiters associated with a verified company may modify company profile fields. You may still update your own recruiter contact details.',
           403
         );
       }
@@ -141,7 +181,7 @@ async function updateCompanyProfile(req, res, next) {
       await conn.query(
         `UPDATE companies
          SET ${companyUpdates.join(', ')}
-         WHERE company_id = ? AND verification_status != 'Legacy'`,
+         WHERE company_id = ? AND verification_status = 'Verified'`,
         companyValues
       );
     }
@@ -1358,58 +1398,71 @@ async function createOffer(req, res, next) {
 }
 
 async function updateOffer(req, res, next) {
-  try {
-    const offerId = req.params.offerId;
+  const offerId = req.params.offerId;
+  const allowed = ['salary_lpa', 'joining_date', 'response_deadline', 'remarks'];
+  const updates = [];
+  const values = [];
 
-    const [[existing]] = await pool.query(
+  for (const field of allowed) {
+    if (Object.prototype.hasOwnProperty.call(req.body, field)) {
+      updates.push(`${field} = ?`);
+      values.push(req.body[field]);
+    }
+  }
+
+  if (updates.length === 0) {
+    return next(new AppError('No editable offer fields were provided.', 400));
+  }
+
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    const [[existing]] = await conn.query(
       `SELECT o.offer_id, o.offer_status, o.application_id
        FROM offers o
        INNER JOIN applications a ON o.application_id = a.application_id
        INNER JOIN placement_drives pd ON a.drive_id = pd.drive_id
        WHERE o.offer_id = ? AND pd.company_id = ?
-       LIMIT 1`,
+       LIMIT 1
+       FOR UPDATE`,
       [offerId, req.recruiter.companyId]
     );
 
     if (!existing) {
-      return next(new AppError('Offer not found.', 404));
+      throw new AppError('Offer not found.', 404);
     }
 
     if (existing.offer_status !== 'Pending') {
-      return next(
-        new AppError(
-          `Cannot modify an offer that has already been "${existing.offer_status}".`,
-          400
-        )
+      throw new AppError(
+        `Cannot modify an offer that has already been "${existing.offer_status}".`,
+        409
       );
     }
 
-    const allowed = ['salary_lpa', 'joining_date', 'response_deadline', 'remarks'];
-    const updates = [];
-    const values = [];
-
-    for (const field of allowed) {
-      if (Object.prototype.hasOwnProperty.call(req.body, field)) {
-        updates.push(`${field} = ?`);
-        values.push(req.body[field]);
-      }
-    }
-
-    if (updates.length === 0) {
-      return next(new AppError('No editable offer fields were provided.', 400));
-    }
-
     values.push(offerId);
-    await pool.query(`UPDATE offers SET ${updates.join(', ')} WHERE offer_id = ?`, values);
+    const [updateResult] = await conn.query(
+      `UPDATE offers SET ${updates.join(', ')} WHERE offer_id = ? AND offer_status = 'Pending'`,
+      values
+    );
 
-    await logAuditEvent({
-      actorUserId: req.user.userId,
-      action: 'OFFER_UPDATED',
-      entityType: 'offer',
-      entityId: offerId,
-      details: { updated_fields: allowed.filter((f) => Object.prototype.hasOwnProperty.call(req.body, f)) },
-      ipAddress: getClientIp(req),
-    });
+    if (updateResult.affectedRows !== 1) {
+      throw new AppError('Offer status has already been finalized and cannot be modified.', 409);
+    }
+
+    await logAuditEvent(
+      {
+        actorUserId: req.user.userId,
+        action: 'OFFER_UPDATED',
+        entityType: 'offer',
+        entityId: offerId,
+        details: { updated_fields: allowed.filter((f) => Object.prototype.hasOwnProperty.call(req.body, f)) },
+        ipAddress: getClientIp(req),
+      },
+      conn
+    );
+
+    await conn.commit();
 
     return res.status(200).json({
       success: true,
@@ -1417,7 +1470,10 @@ async function updateOffer(req, res, next) {
       data: { offer_id: offerId },
     });
   } catch (err) {
+    await conn.rollback();
     return next(err);
+  } finally {
+    conn.release();
   }
 }
 

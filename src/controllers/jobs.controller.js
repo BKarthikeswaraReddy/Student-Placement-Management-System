@@ -11,7 +11,11 @@ const { createNotification } = require('../utils/notification.util');
 
 async function listJobs(req, res, next) {
   try {
-    const conditions = ["pd.approval_status = 'Approved'", "pd.status = 'Open'"];
+    const conditions = [
+      "pd.approval_status = 'Approved'",
+      "pd.status = 'Open'",
+      "c.verification_status = 'Verified'",
+    ];
     const params = [];
 
     if (req.query.recruitment_type && ['Campus', 'Direct'].includes(req.query.recruitment_type)) {
@@ -212,19 +216,25 @@ async function getJobById(req, res, next) {
          pd.max_graduation_year,
          DATE_FORMAT(pd.application_deadline, '%Y-%m-%d') AS application_deadline,
          pd.venue,
-         pd.approval_status,
-         pd.status,
-         pd.created_at
-       FROM placement_drives pd
-       INNER JOIN companies c ON pd.company_id = c.company_id
-       WHERE pd.drive_id = ?
-       LIMIT 1`,
+          pd.approval_status,
+          pd.status,
+          c.verification_status AS company_verification_status,
+          pd.created_at
+        FROM placement_drives pd
+        INNER JOIN companies c ON pd.company_id = c.company_id
+        WHERE pd.drive_id = ?
+        LIMIT 1`,
       [driveId]
     );
 
     if (!drive) {
       return next(new AppError('Placement drive not found.', 404));
     }
+
+    const isLiveApprovedVerified =
+      drive.approval_status === 'Approved' &&
+      drive.status === 'Open' &&
+      drive.company_verification_status === 'Verified';
 
     let studentRow = null;
     let hasApplied = false;
@@ -247,11 +257,37 @@ async function getJobById(req, res, next) {
         hasApplied = appRows.length > 0;
       }
 
-      // Students may only view Approved+Open drives (or drives they already applied to)
-      const isLiveApproved = drive.approval_status === 'Approved' && drive.status === 'Open';
-      if (!isLiveApproved && !hasApplied) {
+      // Students may only view Verified+Approved+Open drives (or drives they already applied to)
+      if (!isLiveApprovedVerified && !hasApplied) {
         return next(new AppError('Placement drive not found.', 404));
       }
+    } else if (req.user.role === 'recruiter') {
+      if (!isLiveApprovedVerified) {
+        const [[recruiter]] = await pool.query(
+          `SELECT
+             r.company_id,
+             r.verification_status AS recruiter_status,
+             c.verification_status AS company_status
+           FROM recruiters r
+           INNER JOIN companies c ON r.company_id = c.company_id
+           WHERE r.user_id = ?
+           LIMIT 1`,
+          [req.user.userId]
+        );
+
+        const ownsAuthorizedCompany = Boolean(
+          recruiter &&
+            recruiter.recruiter_status === 'Verified' &&
+            recruiter.company_status === 'Verified' &&
+            Number(recruiter.company_id) === Number(drive.company_id)
+        );
+
+        if (!ownsAuthorizedCompany) {
+          return next(new AppError('Placement drive not found.', 404));
+        }
+      }
+    } else if (req.user.role !== 'admin') {
+      return next(new AppError('Placement drive not found.', 404));
     }
 
     const [eligibleDepartments] = await pool.query(

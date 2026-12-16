@@ -13,6 +13,7 @@ const { requireAuth } = require('../middleware/auth.middleware');
 const {
   loginRateLimiter,
   registerRateLimiter,
+  passwordChangeRateLimiter,
 } = require('../middleware/rateLimit.middleware');
 
 const router = express.Router();
@@ -49,6 +50,7 @@ router.get('/me', requireAuth, authController.getMe);
 router.put(
   '/password',
   requireAuth,
+  passwordChangeRateLimiter,
   changePasswordValidation,
   handleValidationErrors,
   authController.changePassword

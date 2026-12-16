@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/editorial.css">
 </head>
@@ -33,6 +33,73 @@
               <a href="/student/applications.html" class="ed-btn ed-btn-teal ed-btn-sm">My Applications</a>
             </div>
           </div>
+
+          <!-- Deterministic AI Career Insights: Ranked Recommendations & Full Skill Gap -->
+          <section class="ed-data-card mb-4" id="st-ai-insights-section" aria-labelledby="st-ai-insights-heading">
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+              <div class="min-w-0">
+                <span class="ed-eyebrow">Deterministic Career Insights</span>
+                <h3 class="h4 ed-serif mb-1 mt-1" id="st-ai-insights-heading">Job Recommendations &amp; Skill Gap Analysis</h3>
+                <p class="small text-secondary mb-0">
+                  Deterministic skill-alignment guidance based on your profile and open verified drives. Authoritative eligibility is verified separately on each opportunity.
+                </p>
+              </div>
+              <div class="d-flex flex-wrap gap-2" role="tablist" aria-label="Career Insights Views">
+                <button
+                  type="button"
+                  id="st-ai-tab-recommendations"
+                  class="ed-btn ed-btn-navy ed-btn-sm"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="st-ai-panel-recommendations"
+                >
+                  Ranked Recommendations
+                </button>
+                <button
+                  type="button"
+                  id="st-ai-tab-skillgap"
+                  class="ed-btn ed-btn-outline ed-btn-sm"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="st-ai-panel-skillgap"
+                >
+                  Skill Gap Analysis
+                </button>
+              </div>
+            </div>
+
+            <!-- Tab 1: Ranked Job Recommendations -->
+            <div id="st-ai-panel-recommendations" role="tabpanel" aria-labelledby="st-ai-tab-recommendations">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" id="st-ai-include-applied">
+                  <label class="form-check-label small fw-semibold text-dark" for="st-ai-include-applied">
+                    Include drives I have already applied to
+                  </label>
+                </div>
+                <span class="ed-pill ed-pill-teal" id="st-ai-rec-count-pill">Loading...</span>
+              </div>
+              <div id="st-ai-recommendations-body"></div>
+            </div>
+
+            <!-- Tab 2: Full Skill Gap Analysis -->
+            <div id="st-ai-panel-skillgap" class="ed-hidden" role="tabpanel" aria-labelledby="st-ai-tab-skillgap">
+              <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+                <div class="min-w-0">
+                  <label for="st-ai-skillgap-scope" class="ed-label">Evaluation Scope</label>
+                  <select id="st-ai-skillgap-scope" class="ed-select">
+                    <option value="eligible_department">My Department &amp; Unrestricted Open Drives</option>
+                    <option value="all_open">All Open Verified Drives</option>
+                  </select>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="small text-secondary">Readiness:</span>
+                  <strong class="h5 ed-serif ed-tabular mb-0" id="st-ai-readiness-pct">—</strong>
+                </div>
+              </div>
+              <div id="st-ai-skillgap-body"></div>
+            </div>
+          </section>
 
           <!-- Filter Bar (Strictly matching GET /api/jobs query parameters) -->
           <form id="st-jobs-filter-form" class="ed-filter-bar mb-4" novalidate>

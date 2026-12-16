@@ -3,11 +3,19 @@
 const fs = require('fs');
 const { pool } = require('../config/db');
 const { AppError } = require('../middleware/error.middleware');
+const { RESUMES_DIR, OFFERS_DIR } = require('../config/upload');
 const {
-  resolveSafeResumePath,
-  resolveSafeOfferPath,
+  resolveContainedRealPdfPath,
   sanitizeDownloadFilename,
 } = require('../utils/pdf.util');
+
+function applyPrivatePdfHeaders(res, safeFilename) {
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}"`);
+}
 
 async function downloadResume(req, res, next) {
   try {
@@ -59,46 +67,41 @@ async function downloadResume(req, res, next) {
         recruiter.recruiter_status === 'Verified' &&
         recruiter.company_status === 'Verified'
       ) {
+        // Strictly scope recruiter access to the specific resume submitted on a non-withdrawn application
         const [appRows] = await pool.query(
           `SELECT a.application_id
            FROM applications a
            INNER JOIN placement_drives pd ON a.drive_id = pd.drive_id
-           WHERE a.student_id = ? AND pd.company_id = ?
+           WHERE a.student_id = ?
+             AND pd.company_id = ?
+             AND a.resume_id = ?
+             AND a.status != 'Withdrawn'
            LIMIT 1`,
-          [resume.student_id, recruiter.company_id]
+          [resume.student_id, recruiter.company_id, resume.resume_id]
         );
 
-        const appliedToCompany = appRows.length > 0;
+        const submittedOnActiveApplication = appRows.length > 0;
         const discoverablePrimary =
           Boolean(resume.profile_visible_to_recruiters) && Boolean(resume.is_primary);
 
-        authorized = appliedToCompany || discoverablePrimary;
+        authorized = submittedOnActiveApplication || discoverablePrimary;
       }
     }
 
     if (!authorized) {
-      return next(new AppError('You are not authorized to access this resume.', 403));
+      // Uniform non-disclosing 404 prevents resume ID existence enumeration (IDOR hygiene)
+      return next(new AppError('Resume not found.', 404));
     }
 
-    const safePath = resolveSafeResumePath(resume.stored_filename);
-    if (!safePath) {
-      return next(new AppError('Resume file path is invalid.', 500));
-    }
-
-    try {
-      await fs.promises.access(safePath, fs.constants.R_OK);
-    } catch {
+    const resolved = await resolveContainedRealPdfPath(resume.stored_filename, RESUMES_DIR);
+    if (!resolved.ok) {
       return next(new AppError('Resume file could not be found on the server.', 404));
     }
 
     const safeName = sanitizeDownloadFilename(resume.original_filename);
-    const disposition = req.query.download === '1' ? 'attachment' : 'inline';
+    applyPrivatePdfHeaders(res, safeName);
 
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Disposition', `${disposition}; filename="${safeName}"`);
-
-    const stream = fs.createReadStream(safePath);
+    const stream = fs.createReadStream(resolved.realPath);
     stream.on('error', (streamErr) => next(streamErr));
     return stream.pipe(res);
   } catch (err) {
@@ -159,28 +162,23 @@ async function downloadOfferLetter(req, res, next) {
     }
 
     if (!authorized) {
-      return next(new AppError('You are not authorized to access this offer letter.', 403));
+      // Uniform non-disclosing 404 prevents offer ID existence enumeration (IDOR hygiene)
+      return next(new AppError('Offer letter not found.', 404));
     }
 
-    const safePath = resolveSafeOfferPath(offer.offer_letter_path);
-    if (!safePath) {
-      return next(new AppError('Offer letter path is invalid.', 500));
-    }
-
-    try {
-      await fs.promises.access(safePath, fs.constants.R_OK);
-    } catch {
+    const resolved = await resolveContainedRealPdfPath(
+      offer.offer_letter_path,
+      OFFERS_DIR,
+      'uploads/offers/'
+    );
+    if (!resolved.ok) {
       return next(new AppError('Offer letter file could not be found on the server.', 404));
     }
 
     const safeName = sanitizeDownloadFilename(`offer_${offer.offer_id}.pdf`);
-    const disposition = req.query.download === '1' ? 'attachment' : 'inline';
+    applyPrivatePdfHeaders(res, safeName);
 
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Disposition', `${disposition}; filename="${safeName}"`);
-
-    const stream = fs.createReadStream(safePath);
+    const stream = fs.createReadStream(resolved.realPath);
     stream.on('error', (streamErr) => next(streamErr));
     return stream.pipe(res);
   } catch (err) {

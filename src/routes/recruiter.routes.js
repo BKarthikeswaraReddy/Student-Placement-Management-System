@@ -9,6 +9,7 @@ const {
   requireVerifiedRecruiter,
 } = require('../middleware/recruiter.middleware');
 const { handleValidationErrors } = require('../middleware/validate.middleware');
+const { recruiterOfferUploadRateLimiter } = require('../middleware/rateLimit.middleware');
 const { AppError } = require('../middleware/error.middleware');
 const { offerUpload } = require('../config/upload');
 const { safeUnlinkPath } = require('../utils/pdf.util');
@@ -139,6 +140,7 @@ router.put(
 router.get('/offers', recruiterController.listOffers);
 router.post(
   '/offers',
+  recruiterOfferUploadRateLimiter,
   offerUpload.single('offer_letter'),
   createOfferValidation,
   handleOfferValidationWithCleanup,

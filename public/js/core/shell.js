@@ -1,4 +1,4 @@
-import { api } from './api.js';
+import { api, handleSessionExpiryRedirect } from './api.js';
 import { logoutSession, formatRoleLabel } from './auth.js';
 import {
   escapeHtml,
@@ -34,6 +34,37 @@ const NAV_ICON_PATHS = Object.freeze({
 function renderNavIcon(key) {
   const pathMarkup = NAV_ICON_PATHS[key] || NAV_ICON_PATHS.dashboard;
   return `<svg class="ed-sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pathMarkup}</svg>`;
+}
+
+/**
+ * Pure helper: normalizes `GET /api/notifications` responses.
+ * Primary backend shape: `{ success: true, data: { unread_count: N, notifications: [...] } }`.
+ * Preserves backward compatibility if a caller passes an array payload in `data`.
+ */
+export function parseNotificationsResponse(res) {
+  const payload = res && typeof res === 'object' ? res.data : null;
+  let notifications = [];
+  let unreadCount = null;
+
+  if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+    notifications = Array.isArray(payload.notifications) ? payload.notifications : [];
+    if (payload.unread_count !== undefined && payload.unread_count !== null) {
+      const parsed = Number(payload.unread_count);
+      unreadCount = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+    }
+  } else if (Array.isArray(payload)) {
+    notifications = payload;
+    if (res?.meta?.unread_count !== undefined && res?.meta?.unread_count !== null) {
+      const parsed = Number(res.meta.unread_count);
+      unreadCount = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+    }
+  }
+
+  if (unreadCount === null) {
+    unreadCount = notifications.filter((n) => n && !n.is_read).length;
+  }
+
+  return { notifications, unreadCount };
 }
 
 function getUserInitials(user, profile) {
@@ -158,10 +189,22 @@ function openChangePasswordModal() {
 
     setButtonLoading(submitBtn, true, 'Updating...');
     try {
-      const res = await api.put('/api/auth/password', { current_password, new_password });
+      const res = await api.put(
+        '/api/auth/password',
+        { current_password, new_password },
+        { skipAuthRedirect: true }
+      );
       closeModal();
       showToast(res?.message || 'Password updated successfully.', 'success');
     } catch (err) {
+      const msg = String(err?.message || '');
+      if (
+        err.status === 401 &&
+        /authentication required|session is no longer valid/i.test(msg)
+      ) {
+        handleSessionExpiryRedirect();
+        return;
+      }
       applyFieldErrors(form, err.details);
       renderAlert(alertEl, err.message, 'danger', err.details);
     } finally {
@@ -188,8 +231,8 @@ function renderRecruiterVerificationBanner(profile) {
     ? 'Verification Action Required'
     : 'Recruiter / Company Verification Pending';
   const detailText = isRejected
-    ? 'Either your recruiter account or company verification was rejected by the Placement Office. Operational hiring tools remain disabled.'
-    : 'You can review your dashboard and update your company profile, but posting jobs, searching candidates, scheduling interviews, and issuing offers remain restricted until both your recruiter account and company are verified by the Placement Office.';
+    ? 'Either your recruiter account or company verification was rejected by the Placement Office. Company profile fields and operational hiring tools remain locked; you may still update your personal recruiter contact details.'
+    : 'You can review your verification status and update your personal recruiter contact details, while company profile fields, funnel analytics, job postings, candidate discovery, interviews, and offers remain locked until both your recruiter account and company are verified by the Placement Office.';
 
   const banner = document.createElement('div');
   banner.id = 'ed-recruiter-verification-banner';
@@ -362,6 +405,7 @@ export async function mountPortalShell({ role, activeKey, navItems = [], user, p
   const markAllBtn = document.getElementById('ed-notif-mark-all');
 
   let notificationsCache = [];
+  let loadingNotifications = false;
 
   function updateNotificationBadge(unreadCount) {
     if (!notifBadge) return;
@@ -398,16 +442,20 @@ export async function mountPortalShell({ role, activeKey, navItems = [], user, p
   }
 
   async function refreshNotifications() {
+    if (loadingNotifications) return;
+    loadingNotifications = true;
     try {
       const res = await api.get('/api/notifications?limit=15');
-      notificationsCache = Array.isArray(res?.data) ? res.data : [];
-      const unread = res?.meta?.unread_count ?? notificationsCache.filter((n) => !n.is_read).length;
-      updateNotificationBadge(unread);
+      const parsed = parseNotificationsResponse(res);
+      notificationsCache = parsed.notifications;
+      updateNotificationBadge(parsed.unreadCount);
       renderNotificationList();
     } catch {
       if (notifList) {
         notifList.innerHTML = '<div class="p-3 small text-danger">Unable to load notifications right now.</div>';
       }
+    } finally {
+      loadingNotifications = false;
     }
   }
 

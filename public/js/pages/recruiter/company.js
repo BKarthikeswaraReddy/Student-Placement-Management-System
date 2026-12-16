@@ -52,6 +52,7 @@ export function validateWebsiteUrl(rawUrl) {
 }
 
 let isLegacyCompany = false;
+let companyFieldsLocked = false;
 let savingProfile = false;
 
 function formatTimestamp(ts) {
@@ -100,10 +101,15 @@ function renderVerificationSummary(data) {
 function populateCompanyForm(data) {
   const form = document.getElementById('recruiter-company-form');
   const legacyNotice = document.getElementById('company-legacy-notice');
+  const unverifiedNotice = document.getElementById('company-unverified-notice');
   const websitePreview = document.getElementById('rc-website-preview');
   if (!form || !data) return;
 
   isLegacyCompany = data.company_verification_status === 'Legacy';
+  companyFieldsLocked =
+    isLegacyCompany ||
+    data.recruiter_verification_status !== 'Verified' ||
+    data.company_verification_status !== 'Verified';
 
   form.elements.full_name.value = data.full_name || '';
   form.elements.designation.value = data.designation || '';
@@ -125,10 +131,13 @@ function populateCompanyForm(data) {
       : '';
   }
 
-  // Legacy company safeguard: disable all company fields while keeping recruiter fields editable
+  // Safeguard: disable company fields for Legacy companies or unverified recruiters/companies
   if (legacyNotice) legacyNotice.classList.toggle('ed-hidden', !isLegacyCompany);
+  if (unverifiedNotice) {
+    unverifiedNotice.classList.toggle('ed-hidden', isLegacyCompany || !companyFieldsLocked);
+  }
   form.querySelectorAll('[data-company-field]').forEach((el) => {
-    el.disabled = isLegacyCompany;
+    el.disabled = companyFieldsLocked;
   });
 }
 
@@ -196,14 +205,14 @@ async function init() {
           website: form.elements.website.value,
           description: form.elements.description.value,
         },
-        isLegacyCompany
+        companyFieldsLocked
       );
 
       const clientErrors = [];
       if (!payload.full_name) {
         clientErrors.push({ field: 'full_name', message: 'Full name is required.' });
       }
-      if (!isLegacyCompany) {
+      if (!companyFieldsLocked) {
         const urlErr = validateWebsiteUrl(payload.website);
         if (urlErr) clientErrors.push({ field: 'website', message: urlErr });
       }
@@ -216,8 +225,8 @@ async function init() {
 
       const confirmed = await confirmAction({
         title: 'Save Profile Changes',
-        message: isLegacyCompany
-          ? 'Update your recruiter contact details? (Legacy company fields remain locked and untouched.)'
+        message: companyFieldsLocked
+          ? 'Update your recruiter contact details? (Company fields remain locked until both recruiter and company are verified.)'
           : 'Save your updated recruiter and company profile details?',
         confirmLabel: 'Save Changes',
         variant: 'navy',

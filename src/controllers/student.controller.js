@@ -3,6 +3,7 @@
 const { pool } = require('../config/db');
 const { AppError } = require('../middleware/error.middleware');
 const { logAuditEvent, getClientIp } = require('../utils/audit.util');
+const { formatDateYmd } = require('../services/eligibility.service');
 const {
   verifyPdfMagicBytes,
   safeUnlinkPath,
@@ -31,6 +32,7 @@ const EDITABLE_PROFILE_FIELDS = [
 ];
 
 const WITHDRAWABLE_STATUSES = new Set(['Applied', 'Under Review', 'Shortlisted']);
+const MAX_RESUMES_PER_STUDENT = 10;
 
 async function getProfile(req, res, next) {
   try {
@@ -451,10 +453,23 @@ async function uploadResume(req, res, next) {
   try {
     await conn.beginTransaction();
 
+    // Serialize concurrent uploads for the same student before counting active resumes
+    await conn.query(
+      'SELECT student_id FROM students WHERE student_id = ? LIMIT 1 FOR UPDATE',
+      [studentId]
+    );
+
     const [[countRow]] = await conn.query(
       'SELECT COUNT(*) AS count FROM student_resumes WHERE student_id = ? FOR UPDATE',
       [studentId]
     );
+
+    if (Number(countRow.count) >= MAX_RESUMES_PER_STUDENT) {
+      throw new AppError(
+        `Maximum limit of ${MAX_RESUMES_PER_STUDENT} resumes reached. Please delete an existing resume before uploading a new one.`,
+        400
+      );
+    }
 
     const requestedPrimary =
       req.body?.is_primary === true ||
@@ -683,51 +698,72 @@ async function listApplications(req, res, next) {
 }
 
 async function withdrawApplication(req, res, next) {
+  const conn = await pool.getConnection();
   try {
     const studentId = req.student.student_id;
     const applicationId = req.params.applicationId;
 
-    const [[application]] = await pool.query(
+    await conn.beginTransaction();
+
+    const [[application]] = await conn.query(
       `SELECT application_id, status
        FROM applications
        WHERE application_id = ? AND student_id = ?
-       LIMIT 1`,
+       LIMIT 1
+       FOR UPDATE`,
       [applicationId, studentId]
     );
 
     if (!application) {
-      return next(new AppError('Application not found.', 404));
+      throw new AppError('Application not found.', 404);
     }
 
     if (!WITHDRAWABLE_STATUSES.has(application.status)) {
-      return next(
-        new AppError(
-          `Cannot withdraw an application with current status "${application.status}".`,
-          400
-        )
+      throw new AppError(
+        `Cannot withdraw an application with current status "${application.status}".`,
+        400
       );
     }
 
-    await pool.query(
-      "UPDATE applications SET status = 'Withdrawn' WHERE application_id = ? AND student_id = ?",
+    const [updateResult] = await conn.query(
+      `UPDATE applications
+       SET status = 'Withdrawn'
+       WHERE application_id = ?
+         AND student_id = ?
+         AND status IN ('Applied', 'Under Review', 'Shortlisted')`,
       [applicationId, studentId]
     );
 
-    await logAuditEvent({
-      actorUserId: req.user.userId,
-      action: 'APPLICATION_WITHDRAWN',
-      entityType: 'application',
-      entityId: applicationId,
-      details: { previous_status: application.status },
-      ipAddress: getClientIp(req),
-    });
+    if (updateResult.affectedRows !== 1) {
+      throw new AppError(
+        'Application status changed concurrently and could not be withdrawn.',
+        409
+      );
+    }
+
+    await logAuditEvent(
+      {
+        actorUserId: req.user.userId,
+        action: 'APPLICATION_WITHDRAWN',
+        entityType: 'application',
+        entityId: applicationId,
+        details: { previous_status: application.status },
+        ipAddress: getClientIp(req),
+      },
+      conn
+    );
+
+    await conn.commit();
 
     return res.status(200).json({
       success: true,
       message: 'Application withdrawn successfully.',
     });
   } catch (err) {
+    await conn.rollback();
     return next(err);
+  } finally {
+    conn.release();
   }
 }
 
@@ -795,55 +831,85 @@ async function listOffers(req, res, next) {
 }
 
 async function respondToOffer(req, res, next) {
+  const conn = await pool.getConnection();
   try {
     const studentId = req.student.student_id;
     const offerId = req.params.offerId;
     const { offer_status: newStatus, remarks = null } = req.body;
 
-    const [[offer]] = await pool.query(
-      `SELECT o.offer_id, o.offer_status
+    await conn.beginTransaction();
+
+    const [[offer]] = await conn.query(
+      `SELECT
+         o.offer_id,
+         o.offer_status,
+         DATE_FORMAT(o.response_deadline, '%Y-%m-%d') AS response_deadline
        FROM offers o
        INNER JOIN applications a ON o.application_id = a.application_id
        WHERE o.offer_id = ? AND a.student_id = ?
-       LIMIT 1`,
+       LIMIT 1
+       FOR UPDATE`,
       [offerId, studentId]
     );
 
     if (!offer) {
-      return next(new AppError('Offer not found.', 404));
+      throw new AppError('Offer not found.', 404);
     }
 
     if (offer.offer_status !== 'Pending') {
-      return next(
-        new AppError(
-          `Offer has already been marked "${offer.offer_status}" and cannot be changed.`,
-          400
-        )
+      throw new AppError(
+        `Offer has already been marked "${offer.offer_status}" and cannot be changed.`,
+        409
       );
     }
 
-    await pool.query(
+    // SEC-L3: Enforce server-side response_deadline when accepting an offer
+    const deadline = formatDateYmd(offer.response_deadline);
+    const todayDate = formatDateYmd(new Date());
+    if (newStatus === 'Accepted' && deadline && todayDate > deadline) {
+      throw new AppError(
+        `Offer response deadline (${deadline}) has passed. This offer can no longer be accepted.`,
+        400
+      );
+    }
+
+    const [updateResult] = await conn.query(
       `UPDATE offers
        SET offer_status = ?, responded_at = CURRENT_TIMESTAMP, remarks = COALESCE(?, remarks)
-       WHERE offer_id = ?`,
+       WHERE offer_id = ? AND offer_status = 'Pending'`,
       [newStatus, remarks, offerId]
     );
 
-    await logAuditEvent({
-      actorUserId: req.user.userId,
-      action: 'OFFER_RESPONDED',
-      entityType: 'offer',
-      entityId: offerId,
-      details: { offer_status: newStatus },
-      ipAddress: getClientIp(req),
-    });
+    if (updateResult.affectedRows !== 1) {
+      throw new AppError(
+        'Offer status has already been finalized and cannot be changed.',
+        409
+      );
+    }
+
+    await logAuditEvent(
+      {
+        actorUserId: req.user.userId,
+        action: 'OFFER_RESPONDED',
+        entityType: 'offer',
+        entityId: offerId,
+        details: { offer_status: newStatus },
+        ipAddress: getClientIp(req),
+      },
+      conn
+    );
+
+    await conn.commit();
 
     return res.status(200).json({
       success: true,
       message: `Offer ${newStatus.toLowerCase()} successfully.`,
     });
   } catch (err) {
+    await conn.rollback();
     return next(err);
+  } finally {
+    conn.release();
   }
 }
 

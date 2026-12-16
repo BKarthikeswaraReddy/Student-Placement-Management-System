@@ -22,6 +22,18 @@ function notFoundHandler(req, res) {
   });
 }
 
+function buildSanitizedErrorLog(err, req, statusCode) {
+  const rawPath = String(req?.path || req?.originalUrl || '').split('?')[0];
+  return {
+    timestamp: new Date().toISOString(),
+    method: String(req?.method || 'UNKNOWN').toUpperCase(),
+    path: rawPath.slice(0, 200),
+    statusCode: Number(statusCode) || 500,
+    code: typeof err?.code === 'string' && err.code.trim() ? err.code.trim() : 'INTERNAL_ERROR',
+    name: typeof err?.name === 'string' && err.name.trim() ? err.name.trim() : 'Error',
+  };
+}
+
 function errorHandler(err, req, res, next) {
   if (res.headersSent) {
     return next(err);
@@ -55,8 +67,12 @@ function errorHandler(err, req, res, next) {
     }
   }
 
-  if (!env.isProduction && statusCode >= 500) {
-    console.error('[ErrorHandler]', err);
+  if (statusCode >= 500) {
+    if (env.isProduction) {
+      console.error('[ErrorHandler]', JSON.stringify(buildSanitizedErrorLog(err, req, statusCode)));
+    } else {
+      console.error('[ErrorHandler]', err);
+    }
   }
 
   const responseBody = {
@@ -72,6 +88,7 @@ function errorHandler(err, req, res, next) {
 
 module.exports = {
   AppError,
+  buildSanitizedErrorLog,
   notFoundHandler,
   errorHandler,
 };

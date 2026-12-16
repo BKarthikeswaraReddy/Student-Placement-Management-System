@@ -1,18 +1,17 @@
 'use strict';
 
 const session = require('express-session');
-const MySQLStore = require('express-mysql-session')(session);
 const env = require('./env');
 const { pool } = require('./db');
+const { MySQLSessionStore } = require('./mysqlSessionStore');
 
 /**
- * Reuses the existing `sessions` table created in Migration 004.
- * `createDatabaseTable: false` guarantees express-mysql-session NEVER executes
- * CREATE TABLE or any other DDL statement.
+ * Reuses the existing `sessions` table created in Migration 004 via Placely's
+ * first-party MySQLSessionStore backed directly by the patched top-level mysql2 pool.
+ * Executes zero DDL statements and keeps its cleanup timer unref'd.
  */
-const sessionStore = new MySQLStore(
+const sessionStore = new MySQLSessionStore(
   {
-    createDatabaseTable: false,
     clearExpired: true,
     checkExpirationInterval: 15 * 60 * 1000, // 15 minutes
     expiration: env.session.maxAgeMs,
@@ -44,6 +43,7 @@ const sessionMiddleware = session({
 });
 
 module.exports = {
+  MySQLSessionStore,
   sessionStore,
   sessionMiddleware,
 };

@@ -97,7 +97,15 @@ export async function apiRequest(path, options = {}) {
   } = options;
 
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
+  const normalizedMethod = String(method || 'GET').toUpperCase();
   const requestHeaders = { ...headers };
+
+  if (
+    ['POST', 'PUT', 'PATCH', 'DELETE'].includes(normalizedMethod) &&
+    !requestHeaders['X-Requested-With']
+  ) {
+    requestHeaders['X-Requested-With'] = 'fetch';
+  }
 
   if (body !== undefined && !isFormData && !requestHeaders['Content-Type']) {
     requestHeaders['Content-Type'] = 'application/json';
@@ -106,7 +114,7 @@ export async function apiRequest(path, options = {}) {
   let response;
   try {
     response = await fetch(path, {
-      method,
+      method: normalizedMethod,
       credentials: 'include',
       headers: requestHeaders,
       body: body !== undefined ? (isFormData ? body : JSON.stringify(body)) : undefined,
